@@ -2,21 +2,6 @@ body[data-page="catalog"] main [hidden] {
   display: none;
 }
 
-.catalog-intro {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-  padding: clamp(1.25rem, 4vw, 2.5rem);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-}
-
-.catalog-intro p {
-  color: var(--color-text-muted-on-surface);
-  font-size: clamp(0.95rem, 2vw, var(--text-large));
-}
-
 .catalog-search {
   position: relative;
   display: flex;

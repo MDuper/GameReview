@@ -10,8 +10,7 @@ import {
   formatRating, getAverageRating, getRatingCategory, getRatingCount, getRatingDistribution,
 } from '../core/ratings.js';
 import {
-  addFavorite, createReview, isFavorite, loadUserData, removeFavorite, removeRating, removeReview,
-  setRating, updateReview,
+  createReview, isFavorite, loadUserData, removeRating, removeReview, setRating, toggleFavorite, updateReview,
 } from '../core/storage.js';
 import {
   filterReviewsByRating, formatDate, formatNumber, getGameById, getGenreName, getModeName, getPlatformName,
@@ -121,15 +120,6 @@ function initGallery(game) {
     event.preventDefault();
     showShot(index + (event.key === 'ArrowLeft' ? -1 : 1));
   });
-}
-
-function toggleFavorite(gameId) {
-  if (isFavorite(gameId)) {
-    removeFavorite(gameId);
-    return false;
-  }
-  addFavorite(gameId);
-  return true;
 }
 
 function initFavorite(game) {

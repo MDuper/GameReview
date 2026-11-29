@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
-  <title>Тематические подборки — GameReview</title>
+  <title>Подборки игр — GameReview</title>
   <link rel="stylesheet" href="./css/variables.css">
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/components.css">
@@ -13,11 +13,51 @@
 </head>
 <body data-page="collections">
   <header class="site-header" id="site-header"></header>
-  <main class="container page-content" id="main-content" tabindex="-1">
-    <section class="page-intro" aria-labelledby="page-title">
-      <h1 id="page-title">Тематические подборки</h1>
-      <p>Здесь появятся подборки компьютерных игр по темам и жанрам.</p>
+  <main class="container page-content collections-page" id="main-content" tabindex="-1">
+    <div class="collections-layout" id="collections-overview" hidden>
+      <section class="section-intro" aria-labelledby="collections-title">
+        <h1 id="collections-title">Подборки игр</h1>
+        <p>Найдите игры по любимому жанру, настроению или поводу.</p>
+      </section>
+      <div class="collections-filters" id="collections-filters" role="group" aria-label="Категории подборок"></div>
+      <p class="visually-hidden" id="collections-status" role="status"></p>
+      <ul class="collections-grid" id="collections-grid" aria-label="Тематические подборки" role="list"></ul>
+      <p class="collections-panel" id="collections-empty" hidden>В этой категории пока нет подборок.</p>
+    </div>
+
+    <div class="collections-layout" id="collection-detail" hidden>
+      <nav class="collection-breadcrumbs" aria-label="Хлебные крошки">
+        <ol role="list">
+          <li><a href="./index.html">Главная</a></li>
+          <li><a href="./collections.html">Подборки</a></li>
+          <li id="collection-breadcrumb" aria-current="page"></li>
+        </ol>
+      </nav>
+      <section class="collections-intro collection-hero" aria-labelledby="collection-title">
+        <div class="collection-hero__body">
+          <p class="collection-meta" id="collection-meta"></p>
+          <h1 id="collection-title"></h1>
+          <p id="collection-description"></p>
+        </div>
+        <div class="collection-hero__media" id="collection-hero-media" hidden>
+          <img id="collection-image" alt="" decoding="async">
+        </div>
+      </section>
+      <section class="collection-section" aria-labelledby="collection-games-title">
+        <h2 id="collection-games-title">Игры подборки</h2>
+        <p class="collection-error" id="collection-error" role="alert"></p>
+        <ol class="collection-games" id="collection-games" data-view="list" role="list"></ol>
+      </section>
+      <a class="button button--secondary collections-back" href="./collections.html">← Все подборки</a>
+    </div>
+
+    <section class="collections-intro collections-not-found" id="collection-not-found"
+      aria-labelledby="collection-not-found-title" hidden>
+      <h1 id="collection-not-found-title">Подборка не найдена</h1>
+      <p>Проверьте адрес или выберите другую подборку.</p>
+      <a class="button button--primary" href="./collections.html">Вернуться ко всем подборкам</a>
     </section>
+    <noscript><p>Включите JavaScript, чтобы просматривать подборки.</p></noscript>
   </main>
   <footer class="site-footer" id="site-footer"></footer>
 </body>

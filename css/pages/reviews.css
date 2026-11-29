@@ -1,21 +1,8 @@
 .reviews-layout {
   display: grid;
-  width: min(100%, 62rem);
   gap: var(--space-4);
-  margin-inline: auto;
 }
 
-.reviews-intro {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-  padding: clamp(1.25rem, 4vw, 2.5rem);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-}
-
-.reviews-intro p,
 .reviews-empty p {
   color: var(--color-text-muted-on-surface);
 }
@@ -78,6 +65,11 @@
 .reviews-list {
   display: grid;
   gap: var(--space-3);
+}
+
+.reviews-results {
+  width: min(100%, 62rem);
+  margin-inline: auto;
 }
 
 .reviews-list {

@@ -1,5 +1,11 @@
 import { games } from './games.js';
 
+export const collectionCategoryNames = Object.freeze({
+  genre: 'По жанру',
+  mood: 'По настроению',
+  special: 'Особые',
+});
+
 function screenshotFrom(gameId) {
   const game = games.find(({ id }) => id === gameId);
   return game?.screenshots.find((path) => path !== null) ?? null;

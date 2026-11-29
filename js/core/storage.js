@@ -175,22 +175,28 @@ export function isFavorite(gameId) {
 }
 
 export function addFavorite(gameId) {
-  requireGame(gameId);
-  const data = readUserData();
-  if (data.favorites.some((item) => item.gameId === gameId)) return false;
-  data.favorites.push({ gameId, addedAt: new Date().toISOString() });
-  saveUserData(data);
-  return true;
+  return changeFavorite(gameId, true).changed;
 }
 
 export function removeFavorite(gameId) {
+  return changeFavorite(gameId, false).changed;
+}
+
+export function toggleFavorite(gameId) {
+  return changeFavorite(gameId).marked;
+}
+
+function changeFavorite(gameId, enabled) {
   requireGame(gameId);
   const data = readUserData();
   const index = data.favorites.findIndex((item) => item.gameId === gameId);
-  if (index === -1) return false;
-  data.favorites.splice(index, 1);
+  const wasMarked = index !== -1;
+  const marked = enabled ?? !wasMarked;
+  if (wasMarked === marked) return { marked, changed: false };
+  if (marked) data.favorites.push({ gameId, addedAt: new Date().toISOString() });
+  else data.favorites.splice(index, 1);
   saveUserData(data);
-  return true;
+  return { marked, changed: true };
 }
 
 export function getUserRating(gameId) {
