@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
-  <title>Обзоры игроков — GameReview</title>
+  <title>Обзоры игр — GameReview</title>
   <link rel="stylesheet" href="./css/variables.css">
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/components.css">
@@ -13,11 +13,64 @@
 </head>
 <body data-page="reviews">
   <header class="site-header" id="site-header"></header>
-  <main class="container page-content" id="main-content" tabindex="-1">
-    <section class="page-intro" aria-labelledby="page-title">
-      <h1 id="page-title">Обзоры игроков</h1>
-      <p>Здесь появятся обзоры и оценки компьютерных игр.</p>
-    </section>
+  <main class="container page-content reviews-page" id="main-content" tabindex="-1">
+    <div class="reviews-layout">
+      <section class="reviews-intro" aria-labelledby="page-title">
+        <h1 id="page-title">Обзоры игр</h1>
+        <p>Читайте обзоры и сравнивайте оценки игроков.</p>
+        <form class="reviews-search" id="reviews-search-form" role="search" aria-label="Поиск обзоров">
+          <svg class="reviews-search__icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="6"></circle>
+            <path d="m16 16 4 4"></path>
+          </svg>
+          <label class="visually-hidden" for="reviews-search">Название игры</label>
+          <input id="reviews-search" type="search" placeholder="Введите название игры" autocomplete="off">
+          <button class="icon-button reviews-search__clear" id="reviews-clear" type="button"
+            aria-label="Очистить поиск" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"></path></svg>
+          </button>
+        </form>
+      </section>
+
+      <section class="reviews-results" aria-labelledby="reviews-results-title">
+        <h2 class="visually-hidden" id="reviews-results-title">Лента обзоров</h2>
+        <div class="reviews-toolbar">
+          <p id="reviews-count" role="status"></p>
+          <div class="reviews-toolbar__controls">
+            <label class="reviews-field">
+              Тональность
+              <select id="reviews-filter">
+                <option value="all">Все обзоры</option>
+                <option value="high">Положительные (8–10)</option>
+                <option value="medium">Нейтральные (5–7)</option>
+                <option value="low">Отрицательные (1–4)</option>
+              </select>
+            </label>
+            <label class="reviews-field">
+              Сортировка
+              <select id="reviews-sort">
+                <option value="newest">Сначала новые</option>
+                <option value="oldest">Сначала старые</option>
+                <option value="helpful">Сначала полезные</option>
+                <option value="highest">Сначала с высокой оценкой</option>
+                <option value="lowest">Сначала с низкой оценкой</option>
+              </select>
+            </label>
+            <button class="button button--secondary" type="button" data-reset-reviews>Сбросить поиск и фильтры</button>
+          </div>
+        </div>
+        <p class="reviews-error" id="reviews-error" role="alert"></p>
+        <div class="reviews-list" id="reviews-list"></div>
+        <div class="reviews-empty" id="reviews-empty" hidden>
+          <h3>Обзоры не найдены</h3>
+          <p>Измените название игры или выберите другую тональность.</p>
+          <button class="button button--primary" type="button" data-reset-reviews>Сбросить поиск и фильтры</button>
+        </div>
+      </section>
+    </div>
+    <noscript><p>Включите JavaScript, чтобы просматривать обзоры.</p></noscript>
   </main>
   <footer class="site-footer" id="site-footer"></footer>
 </body>

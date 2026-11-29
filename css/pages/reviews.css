@@ -1,1 +1,184 @@
-/* Стили страницы «Обзоры игроков» появятся вместе с её содержимым. */
+.reviews-layout {
+  display: grid;
+  width: min(100%, 62rem);
+  gap: var(--space-4);
+  margin-inline: auto;
+}
+
+.reviews-intro {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.reviews-intro p,
+.reviews-empty p {
+  color: var(--color-text-muted-on-surface);
+}
+
+.reviews-search {
+  display: flex;
+  width: min(100%, 37rem);
+  min-height: 3.25rem;
+  align-items: center;
+  margin-top: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-background);
+  box-shadow: var(--shadow-light);
+  transition: border-color var(--transition);
+}
+
+.reviews-search:focus-within {
+  border-color: var(--color-accent-strong);
+}
+
+.reviews-search__icon {
+  flex: none;
+  margin-inline-start: var(--space-3);
+  color: var(--color-link);
+}
+
+.reviews-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+}
+
+.reviews-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.reviews-search input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.reviews-search input:focus-visible {
+  outline-offset: -2px;
+}
+
+.reviews-search__clear {
+  flex: none;
+  margin-inline-end: 0.25rem;
+  border-color: transparent;
+}
+
+.reviews-results,
+.reviews-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.reviews-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.reviews-toolbar {
+  display: flex;
+  min-width: 0;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+#reviews-count {
+  min-height: var(--target-size);
+  align-content: center;
+  font-weight: 700;
+}
+
+.reviews-toolbar__controls {
+  display: flex;
+  max-width: 100%;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.reviews-field {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.reviews-field select {
+  width: 100%;
+  min-height: var(--target-size);
+  padding: 0.5rem var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+
+.reviews-field select:hover {
+  border-color: var(--color-accent-strong);
+}
+
+.reviews-empty {
+  display: grid;
+  min-height: 15rem;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.reviews-empty h3 {
+  margin: 0;
+  font-size: var(--text-large);
+}
+
+.reviews-empty .button {
+  margin-top: var(--space-1);
+}
+
+.reviews-error {
+  color: var(--color-rating-low);
+}
+
+.reviews-error:empty {
+  position: absolute;
+}
+
+.reviews-page [hidden],
+.reviews-list:empty {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .reviews-toolbar__controls {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #reviews-count {
+    min-height: 0;
+  }
+
+  .reviews-toolbar__controls .button {
+    justify-self: start;
+  }
+}

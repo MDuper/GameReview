@@ -1,4 +1,5 @@
 import { formatRating, getRatingCategory } from '../core/ratings.js';
+import { toggleHelpfulMark } from '../core/storage.js';
 import { formatDate, formatNumber, pluralize } from '../core/utils.js';
 
 const previewLength = 350;
@@ -34,7 +35,36 @@ template.innerHTML = `
   </article>
 `;
 
-export function createReviewCard(review, { isHelpful = false, expanded = false } = {}) {
+function addGameContext(card, game, review) {
+  const href = './game.html?' + new URLSearchParams({ id: game.id });
+  const gameLink = document.createElement('a');
+  gameLink.className = 'review-card__game';
+  gameLink.href = href;
+  if (game.cover) {
+    const cover = document.createElement('img');
+    cover.src = game.cover;
+    cover.alt = '';
+    cover.width = 48;
+    cover.height = 64;
+    cover.loading = 'lazy';
+    cover.decoding = 'async';
+    gameLink.append(cover);
+  }
+  const name = document.createElement('span');
+  name.textContent = game.title;
+  gameLink.append(name);
+  card.prepend(gameLink);
+
+  if (review.isPersonal) {
+    const link = document.createElement('a');
+    link.className = 'button button--secondary';
+    link.href = href + '#review-title-' + encodeURIComponent(review.id);
+    link.textContent = 'К своему обзору';
+    card.querySelector('.review-card__actions').prepend(link);
+  }
+}
+
+export function createReviewCard(review, { isHelpful = false, expanded = false, game = null } = {}) {
   const card = template.content.firstElementChild.cloneNode(true);
   const get = (selector) => card.querySelector(selector);
   card.dataset.reviewId = review.id;
@@ -76,7 +106,7 @@ export function createReviewCard(review, { isHelpful = false, expanded = false }
   helpful.setAttribute('aria-pressed', String(isHelpful));
   get('.review-card__count').textContent = formatNumber(review.helpfulCount);
   get('.review-card__own').hidden = !review.isPersonal;
-  get('.review-card__owner-actions').hidden = !review.isPersonal;
+  get('.review-card__owner-actions').hidden = !review.isPersonal || Boolean(game);
   const ownerCount = get('.review-card__owner-count');
   if (review.isPersonal) {
     const count = review.helpfulCount;
@@ -84,5 +114,61 @@ export function createReviewCard(review, { isHelpful = false, expanded = false }
       pluralize(count, 'отметка', 'отметки', 'отметок') + ' полезности';
     ownerCount.hidden = false;
   }
+  if (game) addGameContext(card, game, review);
   return card;
+}
+
+export function initReviewList(container, { getGame, onHelpfulChange, onError, onEdit, onDelete } = {}) {
+  const expandedReviews = new Set();
+
+  function getAction(id, action) {
+    const card = container.querySelector('[data-review-id="' + CSS.escape(id) + '"]');
+    return card?.querySelector('[data-review-action="' + action + '"]');
+  }
+
+  container.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-review-action]');
+    if (!button || button.closest('[hidden]')) return;
+    const { reviewId } = button.closest('.review-card').dataset;
+    switch (button.dataset.reviewAction) {
+      case 'expand':
+        if (button.getAttribute('aria-expanded') === 'true') expandedReviews.add(reviewId);
+        else expandedReviews.delete(reviewId);
+        break;
+      case 'helpful':
+        try {
+          toggleHelpfulMark(reviewId);
+        } catch (error) {
+          onError?.(error);
+          break;
+        }
+        onHelpfulChange?.();
+        break;
+      case 'edit':
+        onEdit?.(reviewId);
+        break;
+      case 'delete':
+        onDelete?.(reviewId, button);
+        break;
+    }
+  });
+
+  return {
+    getAction,
+    render(reviews, helpfulReviews) {
+      const active = document.activeElement;
+      const activeId = container.contains(active) && active.closest('.review-card')?.dataset.reviewId;
+      const activeAction = active?.dataset.reviewAction;
+      const marks = new Set(helpfulReviews);
+      container.replaceChildren(...reviews.map((review) => createReviewCard(review, {
+        isHelpful: marks.has(review.id),
+        expanded: expandedReviews.has(review.id),
+        game: getGame?.(review.gameId),
+      })));
+      if (activeId && activeAction) {
+        const button = getAction(activeId, activeAction);
+        if (button && !button.closest('[hidden]')) button.focus({ preventScroll: true });
+      }
+    },
+  };
 }

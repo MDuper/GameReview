@@ -1,5 +1,6 @@
 import { games, genreNames, platformNames, modeNames } from '../data/games.js';
 import { demoReviews } from '../data/reviews.js';
+import { getRatingCategory } from './ratings.js';
 import { loadUserData } from './storage.js';
 
 const fullDate = new Intl.DateTimeFormat('ru-RU', {
@@ -8,6 +9,14 @@ const fullDate = new Intl.DateTimeFormat('ru-RU', {
 const numberFormat = new Intl.NumberFormat('ru-RU');
 const pluralRules = new Intl.PluralRules('ru-RU');
 const demoReviewsById = new Map(demoReviews.map((review) => [review.id, review]));
+const compareNewestReviews = (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt);
+const reviewSorts = new Map([
+  ['newest', compareNewestReviews],
+  ['oldest', (a, b) => compareNewestReviews(b, a)],
+  ['helpful', (a, b) => b.helpfulCount - a.helpfulCount],
+  ['highest', (a, b) => b.rating - a.rating],
+  ['lowest', (a, b) => a.rating - b.rating],
+]);
 
 export function getGameById(gameId) {
   return games.find(({ id }) => id === gameId) ?? null;
@@ -61,6 +70,16 @@ export function getHelpfulCount(reviewId, userData = loadUserData()) {
   return review.helpfulCount + Number(userData.helpfulReviews.includes(reviewId));
 }
 
+export function filterReviewsByRating(reviews, category) {
+  return category === 'all' ? reviews : reviews.filter(({ rating }) => getRatingCategory(rating) === category);
+}
+
+export function sortReviews(reviews, sort = 'newest') {
+  const compare = reviewSorts.get(sort) ?? compareNewestReviews;
+  return [...reviews].sort((a, b) => compare(a, b) || compareNewestReviews(a, b) ||
+    a.id.localeCompare(b.id, 'en'));
+}
+
 export function getReviews(gameId = null, userData = loadUserData()) {
   const personalScores = new Map(userData.ratings.map(({ gameId, score }) => [gameId, score]));
   const reviews = demoReviews
@@ -83,5 +102,5 @@ export function getReviews(gameId = null, userData = loadUserData()) {
     }
   }
 
-  return reviews.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  return sortReviews(reviews);
 }

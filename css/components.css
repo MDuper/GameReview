@@ -525,6 +525,40 @@ html:has(.modal[open]) {
   overflow-wrap: anywhere;
 }
 
+.review-card__game {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-small);
+  font-weight: 750;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.review-card__game:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.review-card__game img {
+  display: block;
+  width: 3rem;
+  height: auto;
+  flex: none;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  object-fit: cover;
+}
+
+.review-card__game + .review-card__header {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
 .review-card__header {
   display: flex;
   width: 100%;

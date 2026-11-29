@@ -1,7 +1,7 @@
 import { renderHeader } from '../components/header.js';
 import { renderFooter } from '../components/footer.js';
 import { createGameCard, updateGameCardFavorite } from '../components/game-card.js';
-import { createReviewCard } from '../components/review-card.js';
+import { initReviewList } from '../components/review-card.js';
 import { initModal } from '../components/modal.js';
 import { games } from '../data/games.js';
 import {
@@ -9,11 +9,11 @@ import {
 } from '../core/ratings.js';
 import {
   addFavorite, createReview, isFavorite, loadUserData, removeFavorite, removeRating, removeReview,
-  setRating, toggleHelpfulMark, updateReview,
+  setRating, updateReview,
 } from '../core/storage.js';
 import {
-  formatDate, formatNumber, getGameById, getGenreName, getModeName, getPlatformName,
-  getReviews, getSearchParam, pluralize,
+  filterReviewsByRating, formatDate, formatNumber, getGameById, getGenreName, getModeName, getPlatformName,
+  getReviews, getSearchParam, pluralize, sortReviews,
 } from '../core/utils.js';
 
 const byId = (id) => document.getElementById(id);
@@ -302,25 +302,11 @@ function initRatingPicker(onChoose) {
   };
 }
 
-const reviewSorts = {
-  newest: (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
-  oldest: (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
-  helpful: (a, b) => b.helpfulCount - a.helpfulCount,
-  highest: (a, b) => b.rating - a.rating,
-  lowest: (a, b) => a.rating - b.rating,
-};
-
-function sortReviews(reviews, sort) {
-  return reviews.sort((a, b) => reviewSorts[sort](a, b) || reviewSorts.newest(a, b) ||
-    a.id.localeCompare(b.id, 'en'));
-}
-
 function initParticipation(game) {
   const ratingMessage = byId('game-rating-message');
   const ratingForm = byId('game-rating-form');
   const removeRatingButton = byId('game-remove-rating');
   const renderSummary = initRatingSummary(game);
-  const reviewList = byId('game-reviews');
   const filter = byId('game-review-filter');
   const sort = byId('game-review-sort');
   const reviewMessage = byId('game-review-status');
@@ -334,7 +320,6 @@ function initParticipation(game) {
   const cancel = byId('game-cancel-edit');
   const editHidden = byId('game-edit-hidden-review');
   const deleteHidden = byId('game-delete-hidden-review');
-  const expandedReviews = new Set();
 
   let userData = loadUserData();
   let savedScore;
@@ -342,6 +327,22 @@ function initParticipation(game) {
   let personalReview;
   let editing = false;
   let confirmedAction;
+  const reviewList = initReviewList(byId('game-reviews'), {
+    onHelpfulChange() {
+      userData = loadUserData();
+      showMessage(reviewMessage);
+      renderReviews();
+    },
+    onError(error) {
+      showMessage(reviewMessage, error.message, true);
+    },
+    onEdit(id) {
+      if (personalReview?.id === id) startEdit();
+    },
+    onDelete(id, button) {
+      if (personalReview?.id === id) deleteOwnReview(button);
+    },
+  });
   const picker = initRatingPicker(pickScore);
   const confirmation = initModal(byId('game-confirm'), {
     onClose(value) {
@@ -365,11 +366,6 @@ function initParticipation(game) {
     if (score) showMessage(reviewError);
   }
 
-  function reviewAction(id, action) {
-    return document.getElementById('review-title-' + id)?.closest('.review-card')
-      .querySelector('[data-review-action="' + action + '"]');
-  }
-
   function renderEditor(ownReviewVisible) {
     const showActions = Boolean(personalReview && !editing);
     editor.hidden = showActions && ownReviewVisible;
@@ -385,24 +381,14 @@ function initParticipation(game) {
 
   function renderReviews() {
     const all = getReviews(game.id, userData);
-    const visible = filter.value === 'all' ? all :
-      all.filter(({ rating }) => getRatingCategory(rating) === filter.value);
-    const active = document.activeElement;
-    const activeId = active?.closest('.review-card')?.dataset.reviewId;
-    const activeAction = active?.dataset.reviewAction;
+    const visible = filterReviewsByRating(all, filter.value);
 
     const empty = byId('game-reviews-empty');
     empty.hidden = visible.length > 0;
     empty.textContent = all.length ? 'Нет обзоров с выбранными оценками.' : 'У этой игры пока нет обзоров.';
 
-    const marks = new Set(userData.helpfulReviews);
-    reviewList.replaceChildren(...sortReviews(visible, sort.value).map((review) =>
-      createReviewCard(review, { isHelpful: marks.has(review.id), expanded: expandedReviews.has(review.id) })));
+    reviewList.render(sortReviews(visible, sort.value), userData.helpfulReviews);
     renderEditor(visible.some(({ isPersonal }) => isPersonal));
-    if (activeId && activeAction) {
-      const button = reviewAction(activeId, activeAction);
-      if (button && !button.hidden) button.focus({ preventScroll: true });
-    }
   }
 
   function refreshAfterScoreChange() {
@@ -443,7 +429,7 @@ function initParticipation(game) {
   }
 
   function focusOwnReview() {
-    const target = personalReview ? reviewAction(personalReview.id, 'edit') ?? editHidden : editorHeading;
+    const target = personalReview ? reviewList.getAction(personalReview.id, 'edit') ?? editHidden : editorHeading;
     target.focus();
   }
 
@@ -495,29 +481,6 @@ function initParticipation(game) {
 
   filter.addEventListener('change', renderReviews);
   sort.addEventListener('change', renderReviews);
-
-  reviewList.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-review-action]');
-    if (!button) return;
-    const id = button.closest('.review-card').dataset.reviewId;
-    const action = button.dataset.reviewAction;
-    if (action === 'expand') {
-      if (button.getAttribute('aria-expanded') === 'true') expandedReviews.add(id);
-      else expandedReviews.delete(id);
-    } else if (action === 'helpful') {
-      try {
-        toggleHelpfulMark(id);
-        userData = loadUserData();
-        showMessage(reviewMessage);
-        renderReviews();
-      } catch (error) {
-        showMessage(reviewMessage, error.message, true);
-      }
-    } else if (personalReview?.id === id) {
-      if (action === 'edit') startEdit();
-      if (action === 'delete') deleteOwnReview(button);
-    }
-  });
 
   editHidden.addEventListener('click', startEdit);
   deleteHidden.addEventListener('click', () => deleteOwnReview(deleteHidden));
