@@ -14,10 +14,115 @@
 <body data-page="catalog">
   <header class="site-header" id="site-header"></header>
   <main class="container page-content" id="main-content" tabindex="-1">
-    <section class="page-intro" aria-labelledby="page-title">
+    <section class="catalog-intro" aria-labelledby="page-title">
       <h1 id="page-title">Каталог игр</h1>
-      <p>Здесь появится каталог компьютерных игр с поиском по названию и фильтрами.</p>
+      <p>Найдите игру по названию, жанру или платформе и сохраните её в избранное.</p>
+      <form class="catalog-search" id="catalog-search-form" role="search">
+        <label class="visually-hidden" for="catalog-search">Поиск игр по названию</label>
+        <svg class="catalog-search__icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>
+        </svg>
+        <input type="search" id="catalog-search" name="q" placeholder="Введите название игры" autocomplete="off">
+        <button class="icon-button catalog-search__clear" id="catalog-search-clear" type="button" aria-label="Очистить поиск" title="Очистить поиск" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </form>
     </section>
+
+    <div class="catalog-layout">
+      <aside class="catalog-sidebar" id="catalog-sidebar" aria-labelledby="catalog-filters-title">
+        <form class="catalog-filters" id="catalog-filters">
+          <div class="catalog-filters__header">
+            <h2 id="catalog-filters-title">Фильтры</h2>
+            <button class="icon-button catalog-filters__close" id="catalog-close-filters" type="button"
+              aria-label="Закрыть фильтры" title="Закрыть фильтры" autofocus>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <fieldset class="catalog-filters__group">
+            <legend>Жанры</legend>
+            <div class="catalog-options" data-filter-options="genres"></div>
+          </fieldset>
+          <fieldset class="catalog-filters__group">
+            <legend>Платформы</legend>
+            <div class="catalog-options" data-filter-options="platforms"></div>
+          </fieldset>
+          <fieldset class="catalog-filters__group">
+            <legend>Год выхода</legend>
+            <div class="catalog-year">
+              <label>От <select class="catalog-select" name="yearMin"></select></label>
+              <label>До <select class="catalog-select" name="yearMax"></select></label>
+            </div>
+          </fieldset>
+          <fieldset class="catalog-filters__group">
+            <legend>Рейтинг</legend>
+            <label class="catalog-range">
+              <span>От <output id="catalog-rating-min" for="rating-min"></output></span>
+              <input type="range" id="rating-min" name="ratingMin" min="1" max="10" step="0.1" value="1" aria-label="Минимальный рейтинг">
+            </label>
+            <label class="catalog-range">
+              <span>До <output id="catalog-rating-max" for="rating-max"></output></span>
+              <input type="range" id="rating-max" name="ratingMax" min="1" max="10" step="0.1" value="10" aria-label="Максимальный рейтинг">
+            </label>
+          </fieldset>
+          <fieldset class="catalog-filters__group">
+            <legend>Игровые режимы</legend>
+            <div class="catalog-options" data-filter-options="modes"></div>
+          </fieldset>
+          <button class="button button--secondary catalog-filters__reset" type="button" data-reset-filters>Сбросить фильтры</button>
+        </form>
+      </aside>
+
+      <section class="catalog-results" aria-label="Результаты каталога">
+        <div class="catalog-toolbar" id="catalog-toolbar">
+          <p class="catalog-count" id="catalog-count" role="status" tabindex="-1"></p>
+          <div class="catalog-toolbar__controls">
+            <button class="button button--secondary catalog-toolbar__filters" id="catalog-open-filters" type="button"
+              aria-haspopup="dialog" aria-controls="catalog-filter-dialog" aria-expanded="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18M6 12h12m-8 6h4"/>
+              </svg>
+              Фильтры<span class="catalog-filter-count" id="catalog-filter-count" aria-hidden="true" hidden></span>
+            </button>
+            <label class="visually-hidden" for="catalog-sort">Сортировка игр</label>
+            <select class="catalog-select catalog-toolbar__sort" id="catalog-sort">
+              <option value="popular">По популярности</option>
+              <option value="rating-high">По рейтингу, высокий</option>
+              <option value="rating-low">По рейтингу, низкий</option>
+              <option value="newest">Сначала новые</option>
+              <option value="oldest">Сначала старые</option>
+              <option value="title-asc">По названию, A–Z</option>
+              <option value="title-desc">По названию, Z–A</option>
+            </select>
+            <div class="catalog-view" role="group" aria-label="Режим отображения">
+              <button class="icon-button" type="button" data-view-option="grid" aria-pressed="true" aria-label="Сетка" title="Сетка">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                  stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>
+              </button>
+              <button class="icon-button" type="button" data-view-option="list" aria-pressed="false" aria-label="Список" title="Список">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                  stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1m-1 6h1m-1 6h1"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="catalog-feedback" id="catalog-feedback" role="alert" hidden></p>
+        <ul class="catalog-active" id="catalog-active" aria-label="Активные фильтры" hidden></ul>
+        <ul class="catalog-games" id="catalog-games" aria-label="Игры" data-view="grid"></ul>
+        <div class="catalog-empty" id="catalog-empty" hidden>
+          <h2>Игры не найдены</h2>
+          <p>Попробуйте изменить поисковый запрос или ослабить условия фильтрации.</p>
+          <button class="button button--primary" type="button" data-reset-filters>Сбросить фильтры</button>
+        </div>
+        <nav class="catalog-pagination" id="catalog-pagination" aria-label="Страницы каталога" hidden></nav>
+      </section>
+    </div>
+
+    <dialog class="catalog-filter-dialog" id="catalog-filter-dialog" aria-labelledby="catalog-filters-title"></dialog>
   </main>
   <footer class="site-footer" id="site-footer"></footer>
 </body>
