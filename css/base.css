@@ -6,6 +6,7 @@
 
 html {
   scroll-padding-top: calc(var(--header-height) + var(--space-3));
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -58,17 +59,26 @@ button {
 
 .page-intro {
   display: grid;
+  min-block-size: 26rem;
+  align-content: start;
   gap: var(--space-3);
   padding: clamp(1.5rem, 6vw, 4rem);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
+  box-shadow: var(--shadow-light);
 }
 
 .page-intro p {
   max-width: 55ch;
   color: var(--color-text-muted-on-surface);
   font-size: var(--text-large);
+}
+
+@media (max-width: 48rem) {
+  .page-intro {
+    min-block-size: 32rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
