@@ -35,7 +35,7 @@ template.innerHTML = `
   </article>
 `;
 
-function addGameContext(card, game, review) {
+function addGameContext(card, game, review, showOwnerActions) {
   const href = './game.html?' + new URLSearchParams({ id: game.id });
   const gameLink = document.createElement('a');
   gameLink.className = 'review-card__game';
@@ -55,7 +55,7 @@ function addGameContext(card, game, review) {
   gameLink.append(name);
   card.prepend(gameLink);
 
-  if (review.isPersonal) {
+  if (review.isPersonal && !showOwnerActions) {
     const link = document.createElement('a');
     link.className = 'button button--secondary';
     link.href = href + '#review-title-' + encodeURIComponent(review.id);
@@ -64,7 +64,7 @@ function addGameContext(card, game, review) {
   }
 }
 
-export function createReviewCard(review, { isHelpful = false, expanded = false, game = null } = {}) {
+export function createReviewCard(review, { isHelpful = false, expanded = false, game = null, showOwnerActions = !game } = {}) {
   const card = template.content.firstElementChild.cloneNode(true);
   const get = (selector) => card.querySelector(selector);
   card.dataset.reviewId = review.id;
@@ -106,7 +106,11 @@ export function createReviewCard(review, { isHelpful = false, expanded = false, 
   helpful.setAttribute('aria-pressed', String(isHelpful));
   get('.review-card__count').textContent = formatNumber(review.helpfulCount);
   get('.review-card__own').hidden = !review.isPersonal;
-  get('.review-card__owner-actions').hidden = !review.isPersonal || Boolean(game);
+  const ownerActions = get('.review-card__owner-actions');
+  ownerActions.hidden = !review.isPersonal || !showOwnerActions;
+  if (game && !ownerActions.hidden) {
+    for (const button of ownerActions.querySelectorAll('button')) button.setAttribute('aria-haspopup', 'dialog');
+  }
   const ownerCount = get('.review-card__owner-count');
   if (review.isPersonal) {
     const count = review.helpfulCount;
@@ -114,11 +118,11 @@ export function createReviewCard(review, { isHelpful = false, expanded = false, 
       pluralize(count, 'отметка', 'отметки', 'отметок') + ' полезности';
     ownerCount.hidden = false;
   }
-  if (game) addGameContext(card, game, review);
+  if (game) addGameContext(card, game, review, showOwnerActions);
   return card;
 }
 
-export function initReviewList(container, { getGame, onHelpfulChange, onError, onEdit, onDelete } = {}) {
+export function initReviewList(container, { getGame, showOwnerActions, onHelpfulChange, onError, onEdit, onDelete } = {}) {
   const expandedReviews = new Set();
 
   function getAction(id, action) {
@@ -164,6 +168,7 @@ export function initReviewList(container, { getGame, onHelpfulChange, onError, o
         isHelpful: marks.has(review.id),
         expanded: expandedReviews.has(review.id),
         game: getGame?.(review.gameId),
+        showOwnerActions,
       })));
       if (activeId && activeAction) {
         const button = getAction(activeId, activeAction);

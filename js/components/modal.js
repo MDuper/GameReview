@@ -29,3 +29,23 @@ export function initModal(dialog, { onClose } = {}) {
     },
   };
 }
+
+export function initConfirmation(dialog) {
+  const title = dialog.querySelector('[data-confirm-title]');
+  const description = dialog.querySelector('[data-confirm-description]');
+  let onConfirm;
+  const modal = initModal(dialog, {
+    onClose(value) {
+      const action = onConfirm;
+      onConfirm = null;
+      if (value === 'delete') action?.();
+    },
+  });
+
+  return (trigger, heading, message, action) => {
+    title.textContent = heading;
+    description.textContent = message;
+    onConfirm = action;
+    modal.open(trigger);
+  };
+}

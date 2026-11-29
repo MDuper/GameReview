@@ -280,49 +280,6 @@
   gap: var(--space-3);
 }
 
-.game-rating-picker {
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.game-stars {
-  display: grid;
-  max-width: 29rem;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-}
-
-.game-star {
-  position: relative;
-  display: grid;
-  min-height: var(--target-size);
-  place-items: center;
-  color: var(--color-link);
-  cursor: pointer;
-}
-
-.game-star svg {
-  width: min(82%, 1.55rem);
-  height: auto;
-  overflow: visible;
-  fill: transparent;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linejoin: round;
-  transition: fill var(--transition);
-}
-
-.game-star.is-filled svg {
-  fill: var(--color-accent);
-}
-
-.game-star:has(:focus-visible) {
-  z-index: 1;
-  border-radius: var(--radius-small);
-  outline: 2px solid var(--color-accent-strong);
-}
-
 .game-actions {
   display: flex;
   flex-wrap: wrap;

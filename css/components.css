@@ -663,3 +663,46 @@ html:has(.modal[open]) {
 .review-card [hidden] {
   display: none;
 }
+
+.rating-picker {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rating-picker__stars {
+  display: grid;
+  max-width: 29rem;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+.rating-picker__star {
+  position: relative;
+  display: grid;
+  min-height: var(--target-size);
+  place-items: center;
+  color: var(--color-link);
+  cursor: pointer;
+}
+
+.rating-picker__star svg {
+  width: min(82%, 1.55rem);
+  height: auto;
+  overflow: visible;
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  transition: fill var(--transition);
+}
+
+.rating-picker__star.is-filled svg {
+  fill: var(--color-accent);
+}
+
+.rating-picker__star:has(:focus-visible) {
+  z-index: 1;
+  border-radius: var(--radius-small);
+  outline: 2px solid var(--color-accent-strong);
+}

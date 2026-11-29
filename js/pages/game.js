@@ -2,7 +2,9 @@ import { renderHeader } from '../components/header.js';
 import { renderFooter } from '../components/footer.js';
 import { createGameCard, updateGameCardFavorite } from '../components/game-card.js';
 import { initReviewList } from '../components/review-card.js';
-import { initModal } from '../components/modal.js';
+import { initConfirmation, initModal } from '../components/modal.js';
+import { initRatingPicker, ratingScores } from '../components/rating-picker.js';
+import { initReviewForm } from '../components/review-form.js';
 import { games } from '../data/games.js';
 import {
   formatRating, getAverageRating, getRatingCategory, getRatingCount, getRatingDistribution,
@@ -17,7 +19,6 @@ import {
 } from '../core/utils.js';
 
 const byId = (id) => document.getElementById(id);
-const scores = Array.from({ length: 10 }, (_, index) => index + 1);
 const percentFormat = new Intl.NumberFormat('ru-RU', { style: 'percent', maximumFractionDigits: 1 });
 const unknown = 'Не указано';
 
@@ -141,7 +142,8 @@ function initFavorite(game) {
     button.setAttribute('aria-label', label.textContent + ' — ' + game.title);
   }
 
-  render(isFavorite(game.id));
+  const refresh = () => render(isFavorite(game.id));
+  refresh();
   button.addEventListener('click', () => {
     try {
       render(toggleFavorite(game.id));
@@ -150,6 +152,7 @@ function initFavorite(game) {
       showMessage(byId('game-favorite-error'), error.message, true);
     }
   });
+  return refresh;
 }
 
 function renderRelated(game, userData) {
@@ -174,13 +177,14 @@ function renderRelated(game, userData) {
       a.candidate.id.localeCompare(b.candidate.id, 'en'))
     .slice(0, 4);
 
-  if (!related.length) return;
   const grid = byId('game-related');
   grid.replaceChildren(...related.map(({ candidate, average, voteCount }) =>
     createGameCard(candidate, { average, voteCount, isFavorite: favorites.has(candidate.id), headingLevel: 3 })));
-  byId('game-related-section').hidden = false;
+  byId('game-related-section').hidden = related.length === 0;
+}
 
-  grid.addEventListener('click', (event) => {
+function initRelated() {
+  byId('game-related').addEventListener('click', (event) => {
     const button = event.target.closest('[data-favorite-game]');
     if (!button) return;
     try {
@@ -194,7 +198,7 @@ function renderRelated(game, userData) {
 
 function initRatingSummary(game) {
   const container = byId('game-distribution');
-  const readings = [...scores].reverse().map((score) => {
+  const readings = [...ratingScores].reverse().map((score) => {
     const row = document.createElement('li');
     row.dataset.score = score;
     row.dataset.ratingCategory = getRatingCategory(score);
@@ -240,68 +244,6 @@ function initRatingSummary(game) {
   };
 }
 
-const star = document.createElement('template');
-star.innerHTML = `
-  <label class="game-star">
-    <input class="visually-hidden" type="radio" name="game-score">
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5-4.7-4.6 6.5-.9L12 2.5Z"/>
-    </svg>
-  </label>
-`;
-
-function initRatingPicker(onChoose) {
-  const group = byId('game-stars');
-  const select = byId('game-review-score');
-  const selection = byId('game-rating-selection');
-  let chosenScore = null;
-  let preview = null;
-
-  const radios = scores.map((score) => {
-    const label = star.content.firstElementChild.cloneNode(true);
-    const input = label.querySelector('input');
-    input.value = score;
-    input.setAttribute('aria-label', score + ' из 10');
-    label.addEventListener('pointerenter', (event) => {
-      if (event.pointerType !== 'mouse') return;
-      preview = score;
-      drawStars();
-    });
-    group.append(label);
-    select.add(new Option(score + ' из 10', score));
-    return { score, label, input };
-  });
-
-  function drawStars() {
-    const shownScore = preview ?? chosenScore;
-    for (const { score, label } of radios) {
-      label.classList.toggle('is-filled', score <= (shownScore ?? 0));
-    }
-    selection.textContent = shownScore === null ? 'Выберите оценку от 1 до 10.' :
-      (preview === null ? 'Выбрано: ' : 'Предпросмотр: ') + shownScore + ' из 10';
-  }
-
-  group.addEventListener('pointerleave', () => {
-    preview = null;
-    drawStars();
-  });
-  group.addEventListener('change', (event) => onChoose(Number(event.target.value)));
-  select.addEventListener('change', () => onChoose(Number(select.value) || null));
-
-  return {
-    render(score) {
-      chosenScore = score;
-      preview = null;
-      for (const radio of radios) radio.input.checked = radio.score === score;
-      select.value = score ?? '';
-      drawStars();
-    },
-    focus() {
-      (radios.find(({ input }) => input.checked) ?? radios[0]).input.focus();
-    },
-  };
-}
-
 function initParticipation(game) {
   const ratingMessage = byId('game-rating-message');
   const ratingForm = byId('game-rating-form');
@@ -313,20 +255,14 @@ function initParticipation(game) {
   const editor = byId('game-review-editor');
   const editorHeading = byId('game-editor-title');
   const reviewForm = byId('game-review-form');
-  const reviewError = byId('game-review-error');
-  const reviewScore = byId('game-review-score');
-  const reviewTitle = byId('game-review-title');
-  const reviewText = byId('game-review-text');
   const cancel = byId('game-cancel-edit');
   const editHidden = byId('game-edit-hidden-review');
   const deleteHidden = byId('game-delete-hidden-review');
 
-  let userData = loadUserData();
+  let userData;
   let savedScore;
-  let draftScore;
   let personalReview;
   let editing = false;
-  let confirmedAction;
   const reviewList = initReviewList(byId('game-reviews'), {
     onHelpfulChange() {
       userData = loadUserData();
@@ -343,27 +279,23 @@ function initParticipation(game) {
       if (personalReview?.id === id) deleteOwnReview(button);
     },
   });
-  const picker = initRatingPicker(pickScore);
-  const confirmation = initModal(byId('game-confirm'), {
-    onClose(value) {
-      if (value === 'delete') confirmedAction?.();
-      confirmedAction = null;
-    },
+  const picker = initRatingPicker(byId('game-stars'), byId('game-rating-selection'), (score) => {
+    reviewEditor.setScore(score);
+    showMessage(ratingMessage);
   });
-
-  function confirmDeletion(trigger, title, description, action) {
-    byId('game-confirm-title').textContent = title;
-    byId('game-confirm-description').textContent = description;
-    confirmedAction = action;
-    confirmation.open(trigger);
-  }
+  const reviewEditor = initReviewForm(reviewForm, {
+    onScoreChange(score) {
+      picker.setScore(score);
+      showMessage(ratingMessage);
+    },
+    onSave: saveOwnReview,
+  });
+  const confirmDeletion = initConfirmation(byId('game-confirm'));
 
   function pickScore(score) {
-    draftScore = score;
-    picker.render(score);
-    reviewScore.removeAttribute('aria-invalid');
+    picker.setScore(score);
+    reviewEditor.setScore(score);
     showMessage(ratingMessage);
-    if (score) showMessage(reviewError);
   }
 
   function renderEditor(ownReviewVisible) {
@@ -391,11 +323,14 @@ function initParticipation(game) {
     renderEditor(visible.some(({ isPersonal }) => isPersonal));
   }
 
-  function refreshAfterScoreChange() {
+  function refreshAfterScoreChange({ keepDraft = false } = {}) {
+    const previousScore = savedScore;
+    const previousReviewId = personalReview?.id;
     userData = loadUserData();
     savedScore = userData.ratings.find(({ gameId }) => gameId === game.id)?.score ?? null;
     personalReview = userData.reviews.find(({ gameId }) => gameId === game.id) ?? null;
-    pickScore(savedScore);
+    if (keepDraft && editing && previousReviewId !== personalReview?.id) resetEditor();
+    if (!keepDraft || previousScore !== savedScore) pickScore(savedScore);
     byId('game-saved-rating').textContent = savedScore === null ? 'У вас пока нет оценки.' :
       'Сохранённая оценка: ' + savedScore + ' из 10';
     removeRatingButton.hidden = savedScore === null;
@@ -403,27 +338,15 @@ function initParticipation(game) {
     renderReviews();
   }
 
-  function updateCounters() {
-    byId('game-title-counter').textContent = [...reviewTitle.value.trim()].length + ' из 100 · минимум 5';
-    byId('game-text-counter').textContent = [...reviewText.value.trim()].length + ' из 2000 · минимум 30';
-  }
-
   function resetEditor() {
     editing = false;
-    reviewTitle.value = '';
-    reviewText.value = '';
-    for (const field of [reviewTitle, reviewText, reviewScore]) field.removeAttribute('aria-invalid');
-    showMessage(reviewError);
-    updateCounters();
+    reviewEditor.load();
   }
 
   function startEdit() {
     editing = true;
-    reviewTitle.value = personalReview.title;
-    reviewText.value = personalReview.text;
+    reviewEditor.load(personalReview);
     showMessage(reviewMessage);
-    showMessage(reviewError);
-    updateCounters();
     renderEditor(false);
     editorHeading.focus();
   }
@@ -449,6 +372,7 @@ function initParticipation(game) {
 
   ratingForm.addEventListener('submit', (event) => {
     event.preventDefault();
+    const draftScore = picker.getScore();
     if (draftScore === null) {
       showMessage(ratingMessage, 'Выберите оценку от 1 до 10.', true);
       picker.focus();
@@ -491,41 +415,18 @@ function initParticipation(game) {
     focusOwnReview();
   });
 
-  for (const field of [reviewTitle, reviewText]) {
-    field.addEventListener('input', () => {
-      updateCounters();
-      field.removeAttribute('aria-invalid');
-      showMessage(reviewError);
-    });
-  }
-
-  reviewForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (draftScore === null) {
-      showMessage(reviewError, 'Выберите личную оценку от 1 до 10.', true);
-      reviewScore.setAttribute('aria-invalid', 'true');
-      reviewScore.focus();
-      return;
-    }
-
+  function saveOwnReview({ title, text, score }) {
     const saveReview = editing ? updateReview : createReview;
     const message = editing ? 'Изменения сохранены.' : 'Ваш обзор опубликован.';
-    try {
-      saveReview(game.id, reviewTitle.value, reviewText.value, { score: draftScore });
-      resetEditor();
-      refreshAfterScoreChange();
-      showMessage(reviewMessage, message);
-      focusOwnReview();
-    } catch (error) {
-      showMessage(reviewError, error.message, true);
-      const field = { 'invalid-title': reviewTitle, 'invalid-text': reviewText, 'invalid-score': reviewScore }[error.code];
-      field?.setAttribute('aria-invalid', 'true');
-      field?.focus();
-    }
-  });
+    saveReview(game.id, title, text, { score });
+    resetEditor();
+    refreshAfterScoreChange();
+    showMessage(reviewMessage, message);
+    focusOwnReview();
+  }
 
   refreshAfterScoreChange();
-  updateCounters();
+  return () => refreshAfterScoreChange({ keepDraft: true });
 }
 
 renderHeader();
@@ -535,10 +436,17 @@ const game = getGameById(getSearchParam('id'));
 if (game) {
   renderOverview(game);
   initGallery(game);
-  initFavorite(game);
-  initParticipation(game);
+  const refreshFavorite = initFavorite(game);
+  const refreshParticipation = initParticipation(game);
+  initRelated();
   renderRelated(game, loadUserData());
   byId('game-content').hidden = false;
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    refreshFavorite();
+    refreshParticipation();
+    renderRelated(game, loadUserData());
+  });
 } else {
   document.title = 'Игра не найдена — GameReview';
   byId('game-not-found').hidden = false;

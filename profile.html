@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
-  <title>Мой профиль — GameReview</title>
+  <title>Личный профиль — GameReview</title>
   <link rel="stylesheet" href="./css/variables.css">
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/components.css">
@@ -13,12 +13,198 @@
 </head>
 <body data-page="profile">
   <header class="site-header" id="site-header"></header>
-  <main class="container page-content" id="main-content" tabindex="-1">
-    <section class="page-intro" aria-labelledby="page-title">
-      <h1 id="page-title">Мой профиль</h1>
-      <p>Здесь появятся ваша коллекция, оценки и обзоры.</p>
+  <main class="container page-content profile-page" id="main-content" tabindex="-1">
+    <section class="profile-intro" aria-labelledby="page-title">
+      <h1 id="page-title">Личный профиль</h1>
+      <div class="profile-identity">
+        <span class="profile-avatar" id="profile-avatar" aria-hidden="true"></span>
+        <div class="profile-identity__body">
+          <p class="profile-name" id="profile-name"></p>
+          <button class="button button--secondary" id="profile-edit-name" type="button">Изменить имя</button>
+          <form class="profile-form profile-name-form" id="profile-name-form" hidden novalidate>
+            <div class="profile-field">
+              <label for="profile-name-input">Имя пользователя</label>
+              <input id="profile-name-input" name="username" autocomplete="nickname"
+                aria-describedby="profile-name-hint" required>
+              <p class="profile-hint" id="profile-name-hint">От 2 до 30 символов.</p>
+            </div>
+            <p class="profile-error" id="profile-name-error" role="alert"></p>
+            <div class="profile-actions">
+              <button class="button button--primary" type="submit">Сохранить имя</button>
+              <button class="button button--secondary" id="profile-cancel-name" type="button">Отмена</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </section>
+
+    <section aria-labelledby="profile-stats-title">
+      <h2 class="visually-hidden" id="profile-stats-title">Персональная статистика</h2>
+      <dl class="profile-stats">
+        <div><dt>Игр в избранном</dt><dd id="profile-stat-favorites"></dd></div>
+        <div><dt>Оценённых игр</dt><dd id="profile-stat-ratings"></dd></div>
+        <div><dt>Написанных обзоров</dt><dd id="profile-stat-reviews"></dd></div>
+        <div><dt>Средняя личная оценка</dt><dd id="profile-stat-average"></dd></div>
+      </dl>
+    </section>
+
+    <div class="profile-library">
+      <div class="profile-tabs" role="tablist" aria-label="Моя коллекция">
+        <button id="profile-tab-favorites" type="button" role="tab" aria-controls="profile-favorites" aria-selected="true">Избранное</button>
+        <button id="profile-tab-ratings" type="button" role="tab" aria-controls="profile-ratings" aria-selected="false" tabindex="-1">Мои оценки</button>
+        <button id="profile-tab-reviews" type="button" role="tab" aria-controls="profile-reviews" aria-selected="false" tabindex="-1">Мои обзоры</button>
+      </div>
+      <p class="profile-feedback" id="profile-status" role="status"></p>
+      <p class="profile-feedback profile-error" id="profile-error" role="alert"></p>
+
+      <section class="profile-panel" id="profile-favorites" role="tabpanel" aria-labelledby="profile-tab-favorites" tabindex="0">
+        <div class="profile-controls" id="profile-favorite-controls" hidden>
+          <label class="profile-field">
+            Поиск в избранном
+            <input id="profile-favorite-search" type="search" placeholder="Название игры" autocomplete="off">
+          </label>
+          <label class="profile-field">
+            Сортировка
+            <select id="profile-favorite-sort">
+              <option value="newest">Недавно добавленные</option>
+              <option value="rating">Сначала высокий рейтинг</option>
+              <option value="title">По названию (A–Z)</option>
+            </select>
+          </label>
+        </div>
+        <div class="game-card-grid" id="profile-favorite-list" hidden></div>
+        <div class="profile-empty" id="profile-favorites-empty" hidden>
+          <h2>В избранном пока нет игр</h2>
+          <p>Добавляйте игры в избранное из каталога или со страницы игры.</p>
+          <a class="button button--primary" href="./catalog.html">Перейти в каталог</a>
+        </div>
+        <div class="profile-empty" id="profile-search-empty" hidden>
+          <h2>Игры не найдены</h2>
+          <p>Попробуйте изменить название игры.</p>
+          <button class="button button--secondary" id="profile-clear-search" type="button">Очистить поиск</button>
+        </div>
+      </section>
+
+      <section class="profile-panel" id="profile-ratings" role="tabpanel" aria-labelledby="profile-tab-ratings" tabindex="0" hidden>
+        <div class="profile-controls" id="profile-rating-controls" hidden>
+          <label class="profile-field">
+            Сортировка
+            <select id="profile-rating-sort">
+              <option value="newest">Недавно изменённые</option>
+              <option value="highest">Сначала высокая оценка</option>
+              <option value="lowest">Сначала низкая оценка</option>
+            </select>
+          </label>
+        </div>
+        <div class="profile-list" id="profile-rating-list"></div>
+        <div class="profile-empty" id="profile-ratings-empty" hidden>
+          <h2>У вас пока нет оценок</h2>
+          <p>Выберите игру в каталоге и оцените её на странице игры.</p>
+          <a class="button button--primary" href="./catalog.html">Перейти в каталог</a>
+        </div>
+      </section>
+
+      <section class="profile-panel" id="profile-reviews" role="tabpanel" aria-labelledby="profile-tab-reviews" tabindex="0" hidden>
+        <div class="profile-list" id="profile-review-list"></div>
+        <div class="profile-empty" id="profile-reviews-empty" hidden>
+          <h2>У вас пока нет обзоров</h2>
+          <p>Чтобы написать обзор, откройте страницу игры и выставьте ей оценку.</p>
+          <a class="button button--primary" href="./catalog.html">Перейти в каталог</a>
+        </div>
+      </section>
+    </div>
+    <noscript><p>Включите JavaScript, чтобы пользоваться личным профилем.</p></noscript>
   </main>
+
+  <template id="profile-rating-template">
+    <article class="profile-rating">
+      <a class="profile-rating__game">
+        <img width="48" height="64" alt="" loading="lazy" decoding="async">
+        <div>
+          <h2 class="profile-rating__title"></h2>
+          <p class="profile-hint profile-rating__year"></p>
+        </div>
+      </a>
+      <dl class="profile-rating__scores">
+        <div><dt>Общий рейтинг</dt><dd data-game-average></dd></div>
+        <div><dt>Моя оценка</dt><dd data-user-score></dd></div>
+      </dl>
+      <div class="profile-rating__manage">
+        <p class="profile-hint">Изменено <time></time></p>
+        <div class="profile-actions">
+          <button class="button button--secondary" type="button" data-rating-action="edit" aria-haspopup="dialog">Редактировать</button>
+          <button class="button button--secondary" type="button" data-rating-action="delete" aria-haspopup="dialog">Удалить</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <dialog class="modal profile-dialog" id="profile-rating-dialog" aria-labelledby="profile-rating-dialog-title">
+    <div class="modal__content">
+      <div class="modal__header">
+        <h2 id="profile-rating-dialog-title">Редактировать оценку</h2>
+        <button class="icon-button" type="button" data-modal-close aria-label="Закрыть окно">×</button>
+      </div>
+      <p class="profile-hint" id="profile-rating-game"></p>
+      <form class="profile-form" id="profile-rating-form">
+        <fieldset class="rating-picker">
+          <legend class="visually-hidden">Оценка от 1 до 10</legend>
+          <div class="rating-picker__stars" id="profile-stars"></div>
+        </fieldset>
+        <p id="profile-rating-selection"></p>
+        <p class="profile-error" id="profile-rating-error" role="alert"></p>
+        <div class="profile-actions">
+          <button class="button button--primary" type="submit">Сохранить оценку</button>
+          <button class="button button--secondary" type="button" data-modal-close>Отмена</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="modal profile-dialog" id="profile-review-dialog" aria-labelledby="profile-review-dialog-title">
+    <div class="modal__content">
+      <div class="modal__header">
+        <h2 id="profile-review-dialog-title">Редактировать обзор</h2>
+        <button class="icon-button" type="button" data-modal-close aria-label="Закрыть окно">×</button>
+      </div>
+      <p class="profile-hint" id="profile-review-game"></p>
+      <form class="profile-form" id="profile-review-form" novalidate>
+        <div class="profile-field">
+          <label for="profile-review-score">Личная оценка</label>
+          <select id="profile-review-score" name="rating" required>
+            <option value="">Выберите оценку</option>
+          </select>
+        </div>
+        <div class="profile-field">
+          <label for="profile-review-title">Заголовок</label>
+          <input id="profile-review-title" name="title" aria-describedby="profile-title-counter" required autofocus>
+          <p class="profile-hint" id="profile-title-counter" data-review-title-counter></p>
+        </div>
+        <div class="profile-field">
+          <label for="profile-review-text">Текст обзора</label>
+          <textarea id="profile-review-text" name="text" rows="5" aria-describedby="profile-text-counter" required></textarea>
+          <p class="profile-hint" id="profile-text-counter" data-review-text-counter></p>
+        </div>
+        <p class="profile-error" role="alert" data-review-error></p>
+        <div class="profile-actions">
+          <button class="button button--primary" type="submit">Сохранить изменения</button>
+          <button class="button button--secondary" type="button" data-modal-close>Отмена</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="modal profile-dialog profile-dialog--confirm" id="profile-confirm"
+    aria-labelledby="profile-confirm-title" aria-describedby="profile-confirm-description">
+    <div class="modal__content">
+      <h2 id="profile-confirm-title" data-confirm-title></h2>
+      <p id="profile-confirm-description" data-confirm-description></p>
+      <form class="profile-actions" method="dialog">
+        <button class="button button--secondary" value="cancel" autofocus>Отмена</button>
+        <button class="button button--secondary profile-error" value="delete">Удалить</button>
+      </form>
+    </div>
+  </dialog>
   <footer class="site-footer" id="site-footer"></footer>
 </body>
 </html>

@@ -52,16 +52,20 @@ const state = {
   rating: [...bounds.rating],
   favorites: new Set(userData.favorites.map(({ gameId }) => gameId)),
 };
-const personalScores = new Map(userData.ratings.map(({ gameId, score }) => [gameId, score]));
-const catalogGames = games.map((game) => {
-  const distribution = getRatingDistribution(game, personalScores.get(game.id));
-  return {
-    game,
-    year: Number(game.releaseDate.slice(0, 4)),
-    average: getAverageRating(distribution),
-    voteCount: getRatingCount(distribution),
-  };
-});
+let catalogGames = getCatalogGames(userData.ratings);
+
+function getCatalogGames(ratings) {
+  const personalScores = new Map(ratings.map(({ gameId, score }) => [gameId, score]));
+  return games.map((game) => {
+    const distribution = getRatingDistribution(game, personalScores.get(game.id));
+    return {
+      game,
+      year: Number(game.releaseDate.slice(0, 4)),
+      average: getAverageRating(distribution),
+      voteCount: getRatingCount(distribution),
+    };
+  });
+}
 
 function matchesSearch(game, query) {
   return game.title.toLowerCase().includes(query);
@@ -405,3 +409,10 @@ searchInput.value = state.query;
 clearSearch.hidden = state.query === '';
 renderView();
 refreshFilters();
+window.addEventListener('pageshow', (event) => {
+  if (!event.persisted) return;
+  const { favorites, ratings } = loadUserData();
+  state.favorites = new Set(favorites.map(({ gameId }) => gameId));
+  catalogGames = getCatalogGames(ratings);
+  renderResults();
+});

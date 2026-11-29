@@ -83,9 +83,9 @@
         <section class="game-panel game-personal" aria-labelledby="game-personal-title">
           <h2 id="game-personal-title">Моя оценка</h2>
           <form class="game-form" id="game-rating-form">
-            <fieldset class="game-rating-picker">
+            <fieldset class="rating-picker">
               <legend class="visually-hidden">Оцените игру от 1 до 10</legend>
-              <div class="game-stars" id="game-stars"></div>
+              <div class="rating-picker__stars" id="game-stars"></div>
             </fieldset>
             <p id="game-rating-selection"></p>
             <p class="game-muted" id="game-saved-rating"></p>
@@ -143,14 +143,14 @@
             <div class="game-field">
               <label for="game-review-title">Заголовок</label>
               <input type="text" id="game-review-title" name="title" aria-describedby="game-title-counter" required>
-              <span class="game-muted game-hint" id="game-title-counter"></span>
+              <span class="game-muted game-hint" id="game-title-counter" data-review-title-counter></span>
             </div>
             <div class="game-field">
               <label for="game-review-text">Текст обзора</label>
               <textarea id="game-review-text" name="text" rows="5" aria-describedby="game-text-counter" required></textarea>
-              <span class="game-muted game-hint" id="game-text-counter"></span>
+              <span class="game-muted game-hint" id="game-text-counter" data-review-text-counter></span>
             </div>
-            <p class="game-message game-message--error" id="game-review-error" role="alert"></p>
+            <p class="game-message game-message--error" id="game-review-error" role="alert" data-review-error></p>
             <div class="game-actions">
               <button class="button button--primary" id="game-submit-review" type="submit">Опубликовать обзор</button>
               <button class="button button--secondary" id="game-cancel-edit" type="button" hidden>Отменить редактирование</button>
@@ -194,8 +194,8 @@
   <dialog class="modal game-confirm" id="game-confirm" aria-labelledby="game-confirm-title"
     aria-describedby="game-confirm-description">
     <div class="modal__content">
-      <h2 id="game-confirm-title"></h2>
-      <p id="game-confirm-description"></p>
+      <h2 id="game-confirm-title" data-confirm-title></h2>
+      <p id="game-confirm-description" data-confirm-description></p>
       <form class="game-actions" method="dialog">
         <button class="button button--secondary" value="cancel" autofocus>Отмена</button>
         <button class="button button--secondary game-danger" id="game-confirm-delete" value="delete">Удалить</button>
