@@ -54,6 +54,18 @@
           </button>
           <p class="game-message game-message--error" id="game-favorite-error" role="alert"></p>
         </div>
+        <section class="game-personal" aria-labelledby="game-personal-title">
+          <h2 id="game-personal-title">Моя оценка</h2>
+          <fieldset class="rating-picker">
+            <legend class="visually-hidden">Оцените игру от 1 до 10</legend>
+            <div class="rating-picker__stars" id="game-stars"></div>
+          </fieldset>
+          <div class="game-personal__status">
+            <p id="game-rating-selection" aria-live="polite"></p>
+            <button class="game-personal__remove" id="game-remove-rating" type="button" hidden>Удалить оценку</button>
+          </div>
+          <p class="game-message" id="game-rating-message" aria-live="polite"></p>
+        </section>
       </section>
 
       <section class="game-panel game-details" aria-labelledby="game-details-title">
@@ -68,35 +80,16 @@
         <p id="game-gallery-empty" class="game-muted" hidden>Скриншоты недоступны.</p>
       </section>
 
-      <div class="game-rating-layout">
-        <section class="game-panel" aria-labelledby="game-rating-title">
-          <h2 id="game-rating-title">Рейтинг игры</h2>
-          <dl class="game-score">
-            <dt class="visually-hidden">Средняя оценка</dt>
-            <dd class="game-score__value" id="game-rating-average"></dd>
-            <dt class="visually-hidden">Количество оценок</dt>
-            <dd class="game-score__votes" id="game-rating-votes"></dd>
-          </dl>
-          <ol class="game-distribution" id="game-distribution" aria-label="Распределение оценок" reversed></ol>
-        </section>
-
-        <section class="game-panel game-personal" aria-labelledby="game-personal-title">
-          <h2 id="game-personal-title">Моя оценка</h2>
-          <form class="game-form" id="game-rating-form">
-            <fieldset class="rating-picker">
-              <legend class="visually-hidden">Оцените игру от 1 до 10</legend>
-              <div class="rating-picker__stars" id="game-stars"></div>
-            </fieldset>
-            <p id="game-rating-selection"></p>
-            <p class="game-muted" id="game-saved-rating"></p>
-            <div class="game-actions">
-              <button class="button button--primary" id="game-save-rating" type="submit">Сохранить оценку</button>
-              <button class="button button--secondary" id="game-remove-rating" type="button" hidden>Удалить оценку</button>
-            </div>
-          </form>
-          <p class="game-message" id="game-rating-message" aria-live="polite"></p>
-        </section>
-      </div>
+      <section class="game-panel" aria-labelledby="game-rating-title">
+        <h2 id="game-rating-title">Рейтинг игры</h2>
+        <dl class="game-score">
+          <dt class="visually-hidden">Средняя оценка</dt>
+          <dd class="game-score__value" id="game-rating-average"></dd>
+          <dt class="visually-hidden">Количество оценок</dt>
+          <dd class="game-score__votes" id="game-rating-votes"></dd>
+        </dl>
+        <ol class="game-distribution" id="game-distribution" aria-label="Распределение оценок" reversed></ol>
+      </section>
 
       <section class="game-section" aria-labelledby="game-reviews-title">
         <h2 id="game-reviews-title">Обзоры</h2>
@@ -199,6 +192,18 @@
       <form class="game-actions" method="dialog">
         <button class="button button--secondary" value="cancel" autofocus>Отмена</button>
         <button class="button button--secondary game-danger" id="game-confirm-delete" value="delete">Удалить</button>
+      </form>
+    </div>
+  </dialog>
+  <dialog class="modal game-confirm" id="game-rating-confirm" aria-labelledby="game-rating-confirm-title"
+    aria-describedby="game-rating-confirm-description game-rating-confirm-values">
+    <div class="modal__content">
+      <h2 id="game-rating-confirm-title">Изменение оценки</h2>
+      <p id="game-rating-confirm-description">У вас уже есть обзор этой игры. Новая оценка также будет применена к вашему обзору</p>
+      <p class="game-muted" id="game-rating-confirm-values"></p>
+      <form class="game-actions" method="dialog">
+        <button class="button button--secondary" value="cancel" autofocus>Отмена</button>
+        <button class="button button--primary" value="change">Изменить оценку</button>
       </form>
     </div>
   </dialog>

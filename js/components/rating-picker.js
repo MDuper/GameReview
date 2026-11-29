@@ -10,7 +10,15 @@ star.innerHTML = `
   </label>
 `;
 
-export function initRatingPicker(group, selection, onChoose) {
+function formatRatingSelection(score, preview) {
+  const shownScore = preview ?? score;
+  if (shownScore === null) return 'Выберите оценку от 1 до 10.';
+  return (preview === null ? 'Выбрано: ' : 'Предпросмотр: ') + shownScore + ' из 10';
+}
+
+export function initRatingPicker(group, selection, onChoose, {
+  formatSelection = formatRatingSelection, updateSelectionOnChange = true,
+} = {}) {
   let chosenScore = null;
   let preview = null;
 
@@ -33,8 +41,8 @@ export function initRatingPicker(group, selection, onChoose) {
     for (const { score, label } of radios) {
       label.classList.toggle('is-filled', score <= (shownScore ?? 0));
     }
-    selection.textContent = shownScore === null ? 'Выберите оценку от 1 до 10.' :
-      (preview === null ? 'Выбрано: ' : 'Предпросмотр: ') + shownScore + ' из 10';
+    const caption = formatSelection(chosenScore, preview);
+    if (selection.textContent !== caption) selection.textContent = caption;
   }
 
   function setScore(score) {
@@ -50,8 +58,9 @@ export function initRatingPicker(group, selection, onChoose) {
   });
   group.addEventListener('change', (event) => {
     if (!event.target.matches('input[type="radio"]')) return;
-    setScore(Number(event.target.value));
-    onChoose?.(chosenScore);
+    const score = Number(event.target.value);
+    if (updateSelectionOnChange) setScore(score);
+    onChoose?.(score, event.target);
   });
   drawStars();
 

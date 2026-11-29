@@ -236,7 +236,8 @@ function initRatingSummary(game) {
 
 function initParticipation(game) {
   const ratingMessage = byId('game-rating-message');
-  const ratingForm = byId('game-rating-form');
+  const stars = byId('game-stars');
+  const ratingChangeDialog = byId('game-rating-confirm');
   const removeRatingButton = byId('game-remove-rating');
   const renderSummary = initRatingSummary(game);
   const filter = byId('game-review-filter');
@@ -253,6 +254,7 @@ function initParticipation(game) {
   let savedScore;
   let personalReview;
   let editing = false;
+  let pendingScore = null;
   const reviewList = initReviewList(byId('game-reviews'), {
     onHelpfulChange() {
       userData = loadUserData();
@@ -269,23 +271,56 @@ function initParticipation(game) {
       if (personalReview?.id === id) deleteOwnReview(button);
     },
   });
-  const picker = initRatingPicker(byId('game-stars'), byId('game-rating-selection'), (score) => {
-    reviewEditor.setScore(score);
-    showMessage(ratingMessage);
+  const picker = initRatingPicker(stars, byId('game-rating-selection'), chooseScore, {
+    formatSelection: (score) => score === null ? 'Нет оценки' : score + ' из 10',
+    updateSelectionOnChange: false,
   });
-  const reviewEditor = initReviewForm(reviewForm, {
-    onScoreChange(score) {
-      picker.setScore(score);
-      showMessage(ratingMessage);
+  const reviewEditor = initReviewForm(reviewForm, { onSave: saveOwnReview });
+  const confirmRatingChange = initModal(ratingChangeDialog, {
+    onClose(value) {
+      const score = pendingScore;
+      pendingScore = null;
+      if (value === 'change' && score !== null) saveRating(score);
+      picker.focus();
     },
-    onSave: saveOwnReview,
   });
   const confirmDeletion = initConfirmation(byId('game-confirm'));
 
-  function pickScore(score) {
+  function showSavedScore(score) {
     picker.setScore(score);
     reviewEditor.setScore(score);
     showMessage(ratingMessage);
+  }
+
+  function chooseScore(score, trigger) {
+    if (score === savedScore) return;
+    const current = loadUserData();
+    const previous = current.ratings.find(({ gameId }) => gameId === game.id)?.score ?? null;
+    if (score === previous) {
+      refreshAfterScoreChange();
+      return;
+    }
+    if (!current.reviews.some(({ gameId }) => gameId === game.id)) {
+      saveRating(score);
+      return;
+    }
+
+    picker.setScore(previous);
+    showMessage(ratingMessage);
+    pendingScore = score;
+    byId('game-rating-confirm-values').textContent = previous + ' из 10 → ' + score + ' из 10';
+    confirmRatingChange.open(trigger);
+  }
+
+  function saveRating(score) {
+    try {
+      setRating(game.id, score);
+    } catch (error) {
+      picker.setScore(savedScore);
+      showMessage(ratingMessage, error.message, true);
+      return;
+    }
+    refreshAfterScoreChange();
   }
 
   function renderEditor(ownReviewVisible) {
@@ -320,9 +355,7 @@ function initParticipation(game) {
     savedScore = userData.ratings.find(({ gameId }) => gameId === game.id)?.score ?? null;
     personalReview = userData.reviews.find(({ gameId }) => gameId === game.id) ?? null;
     if (keepDraft && editing && previousReviewId !== personalReview?.id) resetEditor();
-    if (!keepDraft || previousScore !== savedScore) pickScore(savedScore);
-    byId('game-saved-rating').textContent = savedScore === null ? 'У вас пока нет оценки.' :
-      'Сохранённая оценка: ' + savedScore + ' из 10';
+    if (!keepDraft || previousScore !== savedScore) showSavedScore(savedScore);
     removeRatingButton.hidden = savedScore === null;
     renderSummary(savedScore);
     renderReviews();
@@ -360,23 +393,6 @@ function initParticipation(game) {
     });
   }
 
-  ratingForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const draftScore = picker.getScore();
-    if (draftScore === null) {
-      showMessage(ratingMessage, 'Выберите оценку от 1 до 10.', true);
-      picker.focus();
-      return;
-    }
-    try {
-      setRating(game.id, draftScore);
-      refreshAfterScoreChange();
-      showMessage(ratingMessage, 'Оценка сохранена.');
-    } catch (error) {
-      showMessage(ratingMessage, error.message, true);
-    }
-  });
-
   removeRatingButton.addEventListener('click', () => {
     const hasReview = loadUserData().reviews.some(({ gameId }) => gameId === game.id);
     confirmDeletion(removeRatingButton, 'Удалить оценку?', hasReview ?
@@ -385,7 +401,6 @@ function initParticipation(game) {
         removeRating(game.id, { deleteReview: hasReview });
         if (hasReview) resetEditor();
         refreshAfterScoreChange();
-        showMessage(ratingMessage, hasReview ? 'Оценка и обзор удалены.' : 'Оценка удалена.');
         picker.focus();
       } catch (error) {
         showMessage(ratingMessage, error.message, true);
@@ -400,7 +415,7 @@ function initParticipation(game) {
   deleteHidden.addEventListener('click', () => deleteOwnReview(deleteHidden));
   cancel.addEventListener('click', () => {
     resetEditor();
-    pickScore(savedScore);
+    showSavedScore(savedScore);
     renderReviews();
     focusOwnReview();
   });
