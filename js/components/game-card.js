@@ -43,9 +43,15 @@ export function updateGameCardFavorite(button, isFavorite) {
   button.title = isFavorite ? 'Убрать из избранного' : 'Добавить в избранное';
 }
 
-export function createGameCard(game, { average, voteCount, isFavorite = false } = {}) {
+export function createGameCard(game, { average, voteCount, isFavorite = false, headingLevel = 2 } = {}) {
   const card = template.content.firstElementChild.cloneNode(true);
-  const title = card.querySelector('.game-card__title');
+  let title = card.querySelector('.game-card__title');
+  if (headingLevel === 3) {
+    const heading = document.createElement('h3');
+    heading.className = title.className;
+    title.replaceWith(heading);
+    title = heading;
+  }
   title.id = 'game-title-' + game.id;
   title.textContent = game.title;
 

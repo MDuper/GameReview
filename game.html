@@ -13,12 +13,195 @@
 </head>
 <body data-page="game">
   <header class="site-header" id="site-header"></header>
-  <main class="container page-content" id="main-content" tabindex="-1">
-    <section class="page-intro" aria-labelledby="page-title">
-      <h1 id="page-title">Страница игры</h1>
-      <p>Здесь появятся описание игры, её характеристики, оценки и обзоры.</p>
+  <main class="container page-content game-page" id="main-content" tabindex="-1">
+    <section class="game-panel game-not-found" id="game-not-found" aria-labelledby="game-error-title" hidden>
+      <h1 id="game-error-title">Игра не найдена</h1>
+      <p>Выберите игру в каталоге, чтобы открыть её страницу.</p>
+      <a class="button button--primary" href="./catalog.html">Вернуться в каталог</a>
     </section>
+    <noscript><p>Включите JavaScript, чтобы открыть страницу игры.</p></noscript>
+
+    <div class="game-content" id="game-content" hidden>
+      <nav class="game-breadcrumbs" aria-label="Хлебные крошки">
+        <ol>
+          <li><a href="./index.html">Главная</a></li>
+          <li><a href="./catalog.html">Каталог</a></li>
+          <li aria-current="page" id="game-breadcrumb"></li>
+        </ol>
+      </nav>
+
+      <section class="game-hero" aria-labelledby="game-title">
+        <div class="game-hero__poster">
+          <img id="game-cover" alt="" decoding="async" hidden>
+          <span id="game-no-cover" hidden>Обложка недоступна</span>
+        </div>
+        <div class="game-hero__body">
+          <p class="game-hero__year" id="game-year"></p>
+          <h1 id="game-title"></h1>
+          <p id="game-genres"></p>
+          <ul class="game-platforms" id="game-platforms" aria-label="Платформы"></ul>
+          <dl class="game-score" aria-label="Общий рейтинг">
+            <dt class="visually-hidden">Средняя оценка</dt>
+            <dd class="game-score__value" id="game-average"></dd>
+            <dt class="visually-hidden">Количество оценок</dt>
+            <dd class="game-score__votes" id="game-votes"></dd>
+          </dl>
+          <button class="button button--secondary game-favorite" id="game-favorite" type="button"
+            aria-label="Добавить в избранное" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4V4Z"/></svg>
+            <span>В избранное</span>
+          </button>
+          <p class="game-message game-message--error" id="game-favorite-error" role="alert"></p>
+        </div>
+      </section>
+
+      <section class="game-panel game-details" aria-labelledby="game-details-title">
+        <h2 id="game-details-title">Описание и характеристики</h2>
+        <p id="game-description"></p>
+        <dl class="game-specs" id="game-specs"></dl>
+      </section>
+
+      <section class="game-section" aria-labelledby="game-gallery-title">
+        <h2 id="game-gallery-title">Скриншоты</h2>
+        <div class="game-gallery" id="game-gallery"></div>
+        <p id="game-gallery-empty" class="game-muted" hidden>Скриншоты недоступны.</p>
+      </section>
+
+      <div class="game-rating-layout">
+        <section class="game-panel" aria-labelledby="game-rating-title">
+          <h2 id="game-rating-title">Рейтинг игры</h2>
+          <dl class="game-score">
+            <dt class="visually-hidden">Средняя оценка</dt>
+            <dd class="game-score__value" id="game-rating-average"></dd>
+            <dt class="visually-hidden">Количество оценок</dt>
+            <dd class="game-score__votes" id="game-rating-votes"></dd>
+          </dl>
+          <ol class="game-distribution" id="game-distribution" aria-label="Распределение оценок" reversed></ol>
+        </section>
+
+        <section class="game-panel game-personal" aria-labelledby="game-personal-title">
+          <h2 id="game-personal-title">Моя оценка</h2>
+          <form class="game-form" id="game-rating-form">
+            <fieldset class="game-rating-picker">
+              <legend class="visually-hidden">Оцените игру от 1 до 10</legend>
+              <div class="game-stars" id="game-stars"></div>
+            </fieldset>
+            <p id="game-rating-selection"></p>
+            <p class="game-muted" id="game-saved-rating"></p>
+            <div class="game-actions">
+              <button class="button button--primary" id="game-save-rating" type="submit">Сохранить оценку</button>
+              <button class="button button--secondary" id="game-remove-rating" type="button" hidden>Удалить оценку</button>
+            </div>
+          </form>
+          <p class="game-message" id="game-rating-message" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <section class="game-section" aria-labelledby="game-reviews-title">
+        <h2 id="game-reviews-title">Обзоры</h2>
+        <div class="game-review-toolbar">
+          <label class="game-field">
+            Оценки
+            <select id="game-review-filter">
+              <option value="all">Все обзоры</option>
+              <option value="high">Положительные (8–10)</option>
+              <option value="medium">Нейтральные (5–7)</option>
+              <option value="low">Отрицательные (1–4)</option>
+            </select>
+          </label>
+          <label class="game-field">
+            Сортировка
+            <select id="game-review-sort">
+              <option value="newest">Сначала новые</option>
+              <option value="oldest">Сначала старые</option>
+              <option value="helpful">Сначала полезные</option>
+              <option value="highest">Сначала с высокой оценкой</option>
+              <option value="lowest">Сначала с низкой оценкой</option>
+            </select>
+          </label>
+        </div>
+        <p id="game-review-status" class="game-message" aria-live="polite"></p>
+        <p id="game-reviews-empty" class="game-panel game-muted" hidden></p>
+        <div class="game-reviews" id="game-reviews"></div>
+
+        <div class="game-panel game-review-editor" id="game-review-editor">
+          <h3 id="game-editor-title" tabindex="-1">Написать обзор</h3>
+          <p class="game-muted" id="game-review-author"></p>
+          <div class="game-actions" id="game-hidden-review-actions" hidden>
+            <button class="button button--secondary" id="game-edit-hidden-review" type="button">Редактировать обзор</button>
+            <button class="button button--secondary" id="game-delete-hidden-review" type="button">Удалить обзор</button>
+          </div>
+          <form class="game-form" id="game-review-form" novalidate>
+            <div class="game-field game-field--score">
+              <label for="game-review-score">Личная оценка</label>
+              <select id="game-review-score" name="rating" aria-describedby="game-review-score-hint" required>
+                <option value="">Выберите оценку</option>
+              </select>
+              <span class="game-muted game-hint" id="game-review-score-hint">Эта же оценка используется в блоке «Моя оценка».</span>
+            </div>
+            <div class="game-field">
+              <label for="game-review-title">Заголовок</label>
+              <input type="text" id="game-review-title" name="title" aria-describedby="game-title-counter" required>
+              <span class="game-muted game-hint" id="game-title-counter"></span>
+            </div>
+            <div class="game-field">
+              <label for="game-review-text">Текст обзора</label>
+              <textarea id="game-review-text" name="text" rows="5" aria-describedby="game-text-counter" required></textarea>
+              <span class="game-muted game-hint" id="game-text-counter"></span>
+            </div>
+            <p class="game-message game-message--error" id="game-review-error" role="alert"></p>
+            <div class="game-actions">
+              <button class="button button--primary" id="game-submit-review" type="submit">Опубликовать обзор</button>
+              <button class="button button--secondary" id="game-cancel-edit" type="button" hidden>Отменить редактирование</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="game-section" id="game-related-section" aria-labelledby="game-related-title" hidden>
+        <h2 id="game-related-title">Похожие игры</h2>
+        <p class="game-message game-message--error" id="game-related-error" role="alert"></p>
+        <div class="game-card-grid" id="game-related"></div>
+      </section>
+    </div>
   </main>
+
+  <dialog class="modal game-lightbox" id="game-lightbox" aria-labelledby="game-lightbox-title">
+    <div class="modal__content game-lightbox__content">
+      <div class="modal__header">
+        <h2 id="game-lightbox-title"></h2>
+        <button class="icon-button" type="button" data-modal-close aria-label="Закрыть галерею" autofocus>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+        </button>
+      </div>
+      <img id="game-lightbox-image" alt="">
+      <div class="game-lightbox__controls">
+        <button class="icon-button" id="game-prev-shot" type="button" aria-label="Предыдущий скриншот">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+        </button>
+        <p id="game-shot-counter" aria-live="polite" aria-atomic="true"></p>
+        <button class="icon-button" id="game-next-shot" type="button" aria-label="Следующий скриншот">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal game-confirm" id="game-confirm" aria-labelledby="game-confirm-title"
+    aria-describedby="game-confirm-description">
+    <div class="modal__content">
+      <h2 id="game-confirm-title"></h2>
+      <p id="game-confirm-description"></p>
+      <form class="game-actions" method="dialog">
+        <button class="button button--secondary" value="cancel" autofocus>Отмена</button>
+        <button class="button button--secondary game-danger" id="game-confirm-delete" value="delete">Удалить</button>
+      </form>
+    </div>
+  </dialog>
   <footer class="site-footer" id="site-footer"></footer>
 </body>
 </html>

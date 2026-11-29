@@ -330,12 +330,6 @@ body[data-page="catalog"] main [hidden] {
   line-height: 1;
 }
 
-.catalog-games {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.625rem, 2vw, 1rem);
-}
-
 .catalog-games[data-view="list"] {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -470,12 +464,6 @@ body[data-page="catalog"] main [hidden] {
   .catalog-view { grid-area: view; }
 }
 
-@media (min-width: 768px) {
-  .catalog-games {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (min-width: 1024px) {
   .catalog-layout {
     grid-template-columns: clamp(12rem, 19vw, 15rem) minmax(0, 1fr);
@@ -487,11 +475,5 @@ body[data-page="catalog"] main [hidden] {
 
   .catalog-toolbar__filters {
     display: none;
-  }
-}
-
-@media (min-width: 1440px) {
-  .catalog-games {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

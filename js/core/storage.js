@@ -197,24 +197,29 @@ export function getUserRating(gameId) {
   return loadUserData().ratings.find((item) => item.gameId === gameId) ?? null;
 }
 
-export function setRating(gameId, score) {
-  requireGame(gameId);
+function requireScore(score) {
   if (!validScore(score)) {
     throw new UserStorageError('invalid-score', 'Оценка должна быть целым числом от 1 до 10.');
   }
+}
 
-  const data = readUserData();
+function applyRating(data, gameId, score) {
   const rating = data.ratings.find((item) => item.gameId === gameId);
-  if (rating?.score === score) return rating;
+  if (rating?.score === score) return { rating, changed: false };
 
-  const updatedAt = new Date().toISOString();
-  if (rating) {
-    Object.assign(rating, { score, updatedAt });
-  } else {
-    data.ratings.push({ gameId, score, updatedAt });
-  }
-  saveUserData(data);
-  return { gameId, score, updatedAt };
+  const nextRating = { gameId, score, updatedAt: new Date().toISOString() };
+  if (rating) Object.assign(rating, nextRating);
+  else data.ratings.push(nextRating);
+  return { rating: nextRating, changed: true };
+}
+
+export function setRating(gameId, score) {
+  requireGame(gameId);
+  requireScore(score);
+  const data = readUserData();
+  const { rating, changed } = applyRating(data, gameId, score);
+  if (changed) saveUserData(data);
+  return rating;
 }
 
 export function removeRating(gameId, { deleteReview = false } = {}) {
@@ -235,15 +240,19 @@ export function getUserReview(gameId) {
   return loadUserData().reviews.find((item) => item.gameId === gameId) ?? null;
 }
 
-export function createReview(gameId, title, text) {
+export function createReview(gameId, title, text, { score } = {}) {
   requireGame(gameId);
   requireReviewText(title, text);
   const data = readUserData();
-  if (!data.ratings.some((item) => item.gameId === gameId)) {
+  if (score === undefined && !data.ratings.some((item) => item.gameId === gameId)) {
     throw new UserStorageError('rating-required', 'Сначала выставьте оценку игре.');
   }
   if (data.reviews.some((item) => item.gameId === gameId)) {
     throw new UserStorageError('duplicate-review', 'Ваш обзор этой игры уже существует.');
+  }
+  if (score !== undefined) {
+    requireScore(score);
+    applyRating(data, gameId, score);
   }
 
   const id = 'user-review-' + globalThis.crypto.getRandomValues(new Uint32Array(4))
@@ -257,13 +266,17 @@ export function createReview(gameId, title, text) {
   return review;
 }
 
-export function updateReview(gameId, title, text) {
+export function updateReview(gameId, title, text, { score } = {}) {
   requireGame(gameId);
   requireReviewText(title, text);
   const data = readUserData();
   const review = data.reviews.find((item) => item.gameId === gameId);
   if (!review) {
     throw new UserStorageError('review-not-found', 'Личный обзор этой игры не найден.');
+  }
+  if (score !== undefined) {
+    requireScore(score);
+    applyRating(data, gameId, score);
   }
 
   Object.assign(review, { title: title.trim(), text: text.trim(), updatedAt: new Date().toISOString() });
