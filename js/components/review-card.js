@@ -35,7 +35,7 @@ template.innerHTML = `
   </article>
 `;
 
-function addGameContext(card, game, review, showOwnerActions) {
+function addGameContext(card, game, review, { showOwnerActions, compact }) {
   const href = './game.html?' + new URLSearchParams({ id: game.id });
   const gameLink = document.createElement('a');
   gameLink.className = 'review-card__game';
@@ -55,16 +55,18 @@ function addGameContext(card, game, review, showOwnerActions) {
   gameLink.append(name);
   card.prepend(gameLink);
 
-  if (review.isPersonal && !showOwnerActions) {
+  if (compact || (review.isPersonal && !showOwnerActions)) {
     const link = document.createElement('a');
     link.className = 'button button--secondary';
     link.href = href + '#review-title-' + encodeURIComponent(review.id);
-    link.textContent = 'К своему обзору';
+    link.textContent = compact ? 'Читать обзор' : 'К своему обзору';
     card.querySelector('.review-card__actions').prepend(link);
   }
 }
 
-export function createReviewCard(review, { isHelpful = false, expanded = false, game = null, showOwnerActions = !game } = {}) {
+export function createReviewCard(review, {
+  isHelpful = false, expanded = false, game = null, showOwnerActions = !game, compact = false,
+} = {}) {
   const card = template.content.firstElementChild.cloneNode(true);
   const get = (selector) => card.querySelector(selector);
   card.dataset.reviewId = review.id;
@@ -84,41 +86,46 @@ export function createReviewCard(review, { isHelpful = false, expanded = false, 
   const body = get('.review-card__text');
   body.textContent = review.text;
   const characters = [...review.text];
-  if (characters.length > previewLength) {
-    const disclosure = get('[data-review-action="expand"]');
-    const preview = characters.slice(0, previewLength).join('').trimEnd() + '…';
-    body.id = 'review-text-' + review.id;
-    disclosure.hidden = false;
-    disclosure.setAttribute('aria-controls', body.id);
+  const limit = compact ? 145 : previewLength;
+  if (characters.length > limit) {
+    const preview = characters.slice(0, limit).join('').trimEnd() + '…';
+    if (compact) {
+      body.textContent = preview;
+    } else {
+      const disclosure = get('[data-review-action="expand"]');
+      body.id = 'review-text-' + review.id;
+      disclosure.hidden = false;
+      disclosure.setAttribute('aria-controls', body.id);
 
-    function setExpanded(showFullText) {
-      disclosure.setAttribute('aria-expanded', String(showFullText));
-      disclosure.textContent = showFullText ? 'Свернуть обзор' : 'Читать полностью';
-      body.textContent = showFullText ? review.text : preview;
+      function setExpanded(showFullText) {
+        disclosure.setAttribute('aria-expanded', String(showFullText));
+        disclosure.textContent = showFullText ? 'Свернуть обзор' : 'Читать полностью';
+        body.textContent = showFullText ? review.text : preview;
+      }
+
+      setExpanded(expanded);
+      disclosure.addEventListener('click', () => setExpanded(disclosure.getAttribute('aria-expanded') === 'false'));
     }
-
-    setExpanded(expanded);
-    disclosure.addEventListener('click', () => setExpanded(disclosure.getAttribute('aria-expanded') === 'false'));
   }
 
   const helpful = get('[data-review-action="helpful"]');
-  helpful.hidden = review.isPersonal;
+  helpful.hidden = compact || review.isPersonal;
   helpful.setAttribute('aria-pressed', String(isHelpful));
   get('.review-card__count').textContent = formatNumber(review.helpfulCount);
   get('.review-card__own').hidden = !review.isPersonal;
   const ownerActions = get('.review-card__owner-actions');
-  ownerActions.hidden = !review.isPersonal || !showOwnerActions;
+  ownerActions.hidden = compact || !review.isPersonal || !showOwnerActions;
   if (game && !ownerActions.hidden) {
     for (const button of ownerActions.querySelectorAll('button')) button.setAttribute('aria-haspopup', 'dialog');
   }
   const ownerCount = get('.review-card__owner-count');
-  if (review.isPersonal) {
+  if (review.isPersonal && !compact) {
     const count = review.helpfulCount;
     ownerCount.textContent = formatNumber(count) + ' ' +
       pluralize(count, 'отметка', 'отметки', 'отметок') + ' полезности';
     ownerCount.hidden = false;
   }
-  if (game) addGameContext(card, game, review, showOwnerActions);
+  if (game) addGameContext(card, game, review, { showOwnerActions, compact });
   return card;
 }
 

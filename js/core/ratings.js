@@ -34,6 +34,11 @@ export function getRatingCountWithUser(game, personalScore) {
   return getRatingCount(getRatingDistribution(game, personalScore));
 }
 
+export function getGameRatingSummary(game, personalScore) {
+  const distribution = getRatingDistribution(game, personalScore);
+  return { average: getAverageRating(distribution), voteCount: getRatingCount(distribution) };
+}
+
 const ratingFormat = new Intl.NumberFormat('ru-RU', {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,

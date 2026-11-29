@@ -13,42 +13,68 @@
 </head>
 <body data-page="home">
   <header class="site-header" id="site-header"></header>
-  <main class="container page-content" id="main-content" tabindex="-1">
-    <section class="page-intro home-hero" aria-labelledby="page-title">
+  <main class="container page-content home-page" id="main-content" tabindex="-1">
+    <section class="home-hero" aria-labelledby="page-title">
       <div class="home-hero__content">
-        <h1 id="page-title">Игры и обзоры <span>в GameReview</span></h1>
-        <p>Здесь появятся каталог компьютерных игр, тематические подборки и обзоры игроков.</p>
+        <h1 id="page-title">Найдите свою <span>следующую игру</span></h1>
+        <p>Сравнивайте оценки, читайте обзоры игроков и собирайте свою коллекцию избранного.</p>
         <div class="home-hero__actions">
           <a class="button button--primary" href="./catalog.html">
             Перейти в каталог
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14m-6-6 6 6-6 6"/>
-            </svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
           </a>
           <a class="button button--secondary" href="./collections.html">Смотреть подборки</a>
         </div>
       </div>
-      <div class="home-hero__art" aria-hidden="true">
-        <svg viewBox="0 0 360 300" fill="none" focusable="false">
-          <circle class="hero-orbit" cx="180" cy="150" r="113" />
-          <circle class="hero-orbit hero-orbit--inner" cx="180" cy="150" r="88" />
-          <path class="hero-spark" d="M74 68v18m-9-9h18m205 141v18m-9-9h18M293 66v12m-6-6h12" />
-          <circle class="hero-dot" cx="72" cy="214" r="4" />
-          <circle class="hero-dot" cx="302" cy="143" r="3" />
-          <g transform="rotate(-12 180 150)">
-            <path class="hero-pad hero-pad--edge" transform="translate(0 7)" d="M121 103h118c23 0 39 15 46 38l12 41c9 31-23 46-44 23l-21-23H128l-21 23c-21 23-53 8-44-23l12-41c7-23 23-38 46-38Z" />
-            <path class="hero-pad hero-pad--face" d="M121 103h118c23 0 39 15 46 38l12 41c9 31-23 46-44 23l-21-23H128l-21 23c-21 23-53 8-44-23l12-41c7-23 23-38 46-38Z" />
-            <path class="hero-control" d="M125 127v36m-18-18h36" />
-            <path class="hero-control hero-control--small" d="M168 153h6m12 0h6" />
-            <g class="hero-buttons">
-              <circle cx="237" cy="129" r="5" />
-              <circle cx="253" cy="145" r="5" />
-              <circle cx="237" cy="161" r="5" />
-              <circle cx="221" cy="145" r="5" />
-            </g>
-          </g>
-        </svg>
+      <ul class="home-hero__covers" id="home-covers" role="list" aria-label="Игры из каталога"></ul>
+    </section>
+
+    <section aria-label="Статистика GameReview">
+      <dl class="home-stats">
+        <div><dt>Игры</dt><dd id="home-game-count"></dd></div>
+        <div><dt>Обзоры</dt><dd id="home-review-count"></dd></div>
+        <div><dt>Подборки</dt><dd id="home-collection-count"></dd></div>
+      </dl>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-releases-title">
+      <div class="home-section__header">
+        <h2 id="home-releases-title">Недавние релизы</h2>
+        <a class="home-section__link" href="./catalog.html?sort=newest">Все игры <span aria-hidden="true">→</span></a>
       </div>
+      <ul class="game-card-grid home-releases" id="home-releases" role="list"></ul>
+      <p class="home-message" id="home-release-error" role="alert"></p>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-genres-title">
+      <div class="home-section__header"><h2 id="home-genres-title">Популярные жанры</h2></div>
+      <ul class="home-genres" id="home-genres" role="list"></ul>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-ranking-title">
+      <div class="home-section__header">
+        <h2 id="home-ranking-title">Лучшие игры по рейтингу</h2>
+        <a class="home-section__link" href="./catalog.html?sort=rating-high">Весь рейтинг <span aria-hidden="true">→</span></a>
+      </div>
+      <ol class="home-ranking" id="home-ranking" role="list"></ol>
+      <p class="home-message" id="home-rating-error" role="alert"></p>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-collections-title">
+      <div class="home-section__header">
+        <h2 id="home-collections-title">Тематические подборки</h2>
+        <a class="home-section__link" href="./collections.html">Все подборки <span aria-hidden="true">→</span></a>
+      </div>
+      <ul class="home-collections" id="home-collections" role="list"></ul>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-reviews-title">
+      <div class="home-section__header">
+        <h2 id="home-reviews-title">Последние обзоры</h2>
+        <a class="home-section__link" href="./reviews.html">Все обзоры <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="home-reviews" id="home-reviews"></div>
     </section>
   </main>
   <footer class="site-footer" id="site-footer"></footer>

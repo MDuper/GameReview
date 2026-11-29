@@ -2,9 +2,9 @@ import { createGameCard, updateGameCardFavorite } from '../components/game-card.
 import { renderHeader } from '../components/header.js';
 import { renderFooter } from '../components/footer.js';
 import { games, genreNames, platformNames, modeNames } from '../data/games.js';
-import { formatRating, getAverageRating, getRatingCount, getRatingDistribution } from '../core/ratings.js';
+import { formatRating, getGameRatingSummary } from '../core/ratings.js';
 import { addFavorite, loadUserData, removeFavorite, setCatalogView } from '../core/storage.js';
-import { formatNumber, pluralize } from '../core/utils.js';
+import { formatNumber, matchesGameTitle, normalizeGameQuery, pluralize } from '../core/utils.js';
 
 const PAGE_SIZE = 12;
 const filterGroups = { genres: genreNames, platforms: platformNames, modes: modeNames };
@@ -56,19 +56,11 @@ let catalogGames = getCatalogGames(userData.ratings);
 
 function getCatalogGames(ratings) {
   const personalScores = new Map(ratings.map(({ gameId, score }) => [gameId, score]));
-  return games.map((game) => {
-    const distribution = getRatingDistribution(game, personalScores.get(game.id));
-    return {
-      game,
-      year: Number(game.releaseDate.slice(0, 4)),
-      average: getAverageRating(distribution),
-      voteCount: getRatingCount(distribution),
-    };
-  });
-}
-
-function matchesSearch(game, query) {
-  return game.title.toLowerCase().includes(query);
+  return games.map((game) => ({
+    game,
+    year: Number(game.releaseDate.slice(0, 4)),
+    ...getGameRatingSummary(game, personalScores.get(game.id)),
+  }));
 }
 
 function hasActiveRange(key) {
@@ -80,9 +72,9 @@ function inRange(value, [min, max]) {
 }
 
 function filterGames(entries) {
-  const query = state.query.trim().toLowerCase();
+  const query = normalizeGameQuery(state.query);
   return entries.filter(({ game, year, average }) => {
-    if (!matchesSearch(game, query) || !inRange(year, state.year)) return false;
+    if (!matchesGameTitle(game, query) || !inRange(year, state.year)) return false;
     if (hasActiveRange('rating') && !inRange(average, state.rating)) return false;
     // Внутри группы достаточно одного совпадения, а пройти должны все группы.
     return Object.keys(filterGroups).every((group) =>
@@ -240,6 +232,8 @@ function syncSearchUrl() {
 
   url.searchParams.delete('genre');
   for (const id of state.genres) url.searchParams.append('genre', id);
+  if (state.sort === 'popular') url.searchParams.delete('sort');
+  else url.searchParams.set('sort', state.sort);
   if (url.href !== window.location.href) history.replaceState(history.state, '', url);
 }
 
@@ -381,6 +375,7 @@ function setupEvents() {
   sortInput.addEventListener('change', () => {
     state.sort = sortInput.value;
     state.page = 1;
+    syncSearchUrl();
     renderResults();
   });
   for (const button of viewButtons) {
@@ -407,6 +402,9 @@ setupDrawer();
 setupEvents();
 searchInput.value = state.query;
 clearSearch.hidden = state.query === '';
+const initialSort = parameters.get('sort');
+if (Object.hasOwn(sorters, initialSort)) state.sort = initialSort;
+sortInput.value = state.sort;
 renderView();
 refreshFilters();
 window.addEventListener('pageshow', (event) => {

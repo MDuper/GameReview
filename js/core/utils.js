@@ -22,6 +22,14 @@ export function getGameById(gameId) {
   return games.find(({ id }) => id === gameId) ?? null;
 }
 
+export function normalizeGameQuery(query) {
+  return query.trim().toLowerCase();
+}
+
+export function matchesGameTitle(game, query) {
+  return game.title.toLowerCase().includes(query);
+}
+
 export function getSearchParam(name, search = globalThis.location?.search ?? '') {
   return new URLSearchParams(search).get(name);
 }
