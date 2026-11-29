@@ -1,0 +1,133 @@
+.home-hero {
+  display: grid;
+  min-height: 29rem;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: clamp(1.5rem, 6vw, 4.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-light);
+}
+
+.home-hero__content {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.home-hero h1 {
+  max-width: 16ch;
+  font-size: clamp(2.5rem, 5.1vw, 4.5rem);
+}
+
+.home-hero h1 span {
+  display: block;
+  color: var(--color-accent-strong);
+}
+
+.home-hero p {
+  max-width: 42ch;
+  color: var(--color-text-muted-on-surface);
+  font-size: var(--text-large);
+}
+
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.home-hero__actions .button {
+  min-height: 3rem;
+}
+
+.home-hero__art svg {
+  display: block;
+  width: min(100%, 26rem);
+  height: auto;
+  margin-inline: auto;
+}
+
+.hero-orbit {
+  fill: var(--color-background);
+  fill-opacity: 0.54;
+  stroke: var(--color-accent);
+  stroke-opacity: 0.72;
+  stroke-dasharray: 3 6;
+}
+
+.hero-orbit--inner {
+  fill: none;
+  stroke-dasharray: none;
+}
+
+.hero-spark {
+  stroke: var(--color-accent-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.65;
+}
+
+.hero-dot {
+  fill: var(--color-accent);
+}
+
+.hero-pad {
+  stroke: var(--color-accent-strong);
+  stroke-width: 1.5;
+}
+
+.hero-pad--edge {
+  fill: var(--color-accent);
+}
+
+.hero-pad--face {
+  fill: var(--color-background);
+}
+
+.hero-control {
+  stroke: var(--color-accent-strong);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.hero-control--small {
+  stroke: var(--color-accent);
+  stroke-width: 4;
+}
+
+.hero-buttons {
+  fill: var(--color-accent);
+  stroke: var(--color-accent-strong);
+}
+
+@media (max-width: 48rem) {
+  .home-hero {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .home-hero h1 {
+    max-width: 19ch;
+  }
+
+  .home-hero__art svg {
+    width: min(100%, 17rem);
+  }
+}
+
+@media (max-width: 30rem) {
+  .home-hero__content {
+    gap: var(--space-3);
+  }
+
+  .home-hero__actions {
+    display: grid;
+  }
+
+  .home-hero__art svg {
+    width: min(100%, 13rem);
+  }
+}
